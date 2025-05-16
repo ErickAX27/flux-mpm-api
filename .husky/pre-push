@@ -1,32 +1,52 @@
 # #!/usr/bin/env sh
 # . "$(dirname -- "$0")/_/husky.sh"
 
-echo "Verificando build antes de push..."
+echo "🔍 Verificando código antes de push..."
 
-# Ejecutar build y capturar salida
+# Ejecutar linter primero
+echo "🧹 Ejecutando linter..."
+echo " - En caso de que falle, se detendrá el push"
+echo " - Ejecuta 'npm run lint' para ver la salida completa"
+echo ""
+lint_output=$(npm run lint 2>&1)
+lint_status=$?
+
+if [ $lint_status -ne 0 ]; then
+  echo ""
+  echo "❌ ERROR: El linter encontró problemas con código de salida $lint_status"
+  echo "Por favor, corrija los errores de linting antes de hacer push."
+  exit 1
+fi
+
+echo "✅ Linter pasó correctamente!"
+
+# Ejecutar build y capturar la salida
+echo ""
+echo "⚙️  Ejecutando build..."
+echo " - En caso de que falle, se detendrá el push"
+echo " - Ejecuta 'node ace build' para ver la salida"
+echo ""
 output=$(node ace build 2>&1)
 build_status=$?
 
+echo "Estado del build: $build_status"
+
 # Verificar si hay errores (código de salida distinto a 0)
 if [ $build_status -ne 0 ]; then
-  echo "❌ El build falló. Por favor, corrija los errores antes de hacer push."
-  echo "--------------------------------"
-  echo "$output"
-  echo "--------------------------------"
+  echo ""
+  echo "❌ ERROR: El build falló con código de salida $build_status"
+  echo "Por favor, corrija los errores antes de hacer push."
   exit 1
 fi
 
-# Filtrar warnings conocidos que se pueden ignorar
+# Filtrar warnings experimentales y verificar otros warnings
 filtered_output=$(echo "$output" | grep -v "ExperimentalWarning" | grep -v "Use \`node --trace-warnings")
-
-# Verificar si hay warnings reales en la salida (ignorando falsos positivos)
-if echo "$filtered_output" | grep -E "^warning:|WARNING:|[[:space:]]warning[[:space:]]" > /dev/null; then
-  echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
-  echo "--------------------------------"
-  echo "$filtered_output"  # Mostrar la salida filtrada para ver qué warnings quedan
-  echo "--------------------------------"
+if echo "$filtered_output" | grep -i "warning" > /dev/null; then
+  echo ""
+  echo "⚠️ ADVERTENCIA: El build contiene warnings que deben ser corregidos"
+  echo "Los warnings experimentales de Node.js son ignorados."
   exit 1
 fi
 
-echo "✅ Build exitoso sin warnings!"
+echo "✅ Build exitoso! Procediendo con el push..."
 exit 0

@@ -25,7 +25,7 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
    * @throws { InvalidFieldFormatException } si algún campo de las credenciales tiene formato inválido
    * @throws { Error } si hay problemas de conexión con la API
    */
-  async login(authentication: AuthenticationEntity): Promise<AuthenticationEntity | null> {
+  async login(authentication: AuthenticationEntity): Promise<AuthenticationEntity> {
     try {
       if (!authentication.props.loginCredentials) {
         throw new RequiredAllFieldsException()
@@ -81,10 +81,10 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
       //   loginCredentials: authentication.props.loginCredentials
       // })
 
-      // const newAuthentication = new AuthenticationEntity({
-      //   userName: '',
-      //   loginCredentials: authentication.props.loginCredentials
-      // })
+      const newAuthentication = new AuthenticationEntity({
+        userName: '',
+        loginCredentials: authentication.props.loginCredentials
+      })
 
       // if (!newAuthentication || !newAuthentication.props.authState?.isAuthenticated) {
       //   throw new Error('Error al iniciar sesión, no se pudo obtener el estado de autenticación')
@@ -93,8 +93,7 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
       // const authenticationLocalStorageService = new AuthenticationLocalStorageService()
       // await authenticationLocalStorageService.localStoreAuthentication(newAuthentication)
 
-      // return newAuthentication
-      return null
+      return newAuthentication
     } catch (error) {
       if (error instanceof AxiosError && error.response) {
         throw new Error(error.response.data.message || 'Error al iniciar sesión')
