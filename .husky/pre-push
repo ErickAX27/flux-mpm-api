@@ -1,23 +1,23 @@
-# # #!/usr/bin/env sh
-# # . "$(dirname -- "$0")/_/husky.sh"
+# #!/usr/bin/env sh
+# . "$(dirname -- "$0")/_/husky.sh"
 
-# echo "Verificando build antes de push..."
+echo "Verificando build antes de push..."
 
-# # Ejecutar build y capturar salida
-# output=$(npm run build 2>&1)
-# build_status=$?
+# Ejecutar build y capturar salida
+output=$(node ace build 2>&1)
+build_status=$?
 
-# # Verificar si hay errores (código de salida distinto a 0)
-# if [ $build_status -ne 0 ]; then
-#   echo "❌ El build falló. Por favor, corrija los errores antes de hacer push."
-#   exit 1
-# fi
+# Verificar si hay errores (código de salida distinto a 0)
+if [ $build_status -ne 0 ]; then
+  echo "❌ El build falló. Por favor, corrija los errores antes de hacer push."
+  exit 1
+fi
 
-# # Verificar si hay warnings en la salida
-# if echo "$output" | grep -i "warning" > /dev/null; then
-#   echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
-#   exit 1
-# fi
+# Verificar si hay warnings en la salida
+if echo "$output" | grep -i "warning" > /dev/null; then
+  echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
+  exit 1
+fi
 
-# echo "✅ Build exitoso sin warnings!"
-# exit 0
+echo "✅ Build exitoso sin warnings!"
+exit 0
