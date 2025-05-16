@@ -32,9 +32,12 @@ export default [
       indent: ['error', 2],
 
       // Console rules
-      'no-console': ['error', {
-        allow: ['error']
-      }],
+      'no-console': [
+        'error',
+        {
+          allow: ['error']
+        }
+      ],
 
       // Overriding Prettier rules to ensure no trailing commas
       'prettier/prettier': [
@@ -125,6 +128,30 @@ export default [
   },
   {
     files: ['**/app/middleware/**/*.ts'],
+    rules: {
+      'jsdoc/require-jsdoc': 'off',
+      'jsdoc/require-description': 'off',
+      'jsdoc/require-param': 'off',
+      'jsdoc/require-param-description': 'off',
+      'jsdoc/require-returns': 'off',
+      'jsdoc/require-returns-description': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off'
+    }
+  },
+  {
+    files: ['**/app/controllers/**/*.ts'],
+    rules: {
+      'jsdoc/require-jsdoc': 'off',
+      'jsdoc/require-description': 'off',
+      'jsdoc/require-param': 'off',
+      'jsdoc/require-param-description': 'off',
+      'jsdoc/require-returns': 'off',
+      'jsdoc/require-returns-description': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off'
+    }
+  },
+  {
+    files: ['**/app/models/**/*.ts'],
     rules: {
       'jsdoc/require-jsdoc': 'off',
       'jsdoc/require-description': 'off',

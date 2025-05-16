@@ -10,9 +10,6 @@ const authFinder = withAuthFinder(() => hash.use('scrypt'), {
   passwordColumnName: 'password'
 })
 
-/**
- *
- */
 export default class User extends compose(BaseModel, authFinder) {
   @column({ isPrimary: true })
   declare id: number
