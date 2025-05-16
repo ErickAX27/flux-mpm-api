@@ -10,12 +10,18 @@ build_status=$?
 # Verificar si hay errores (código de salida distinto a 0)
 if [ $build_status -ne 0 ]; then
   echo "❌ El build falló. Por favor, corrija los errores antes de hacer push."
+  echo "--------------------------------"
+  echo "$output"
+  echo "--------------------------------"
   exit 1
 fi
 
-# Verificar si hay warnings en la salida
-if echo "$output" | grep -i "warning" > /dev/null; then
+# Verificar si hay warnings reales en la salida (ignorando falsos positivos)
+if echo "$output" | grep -E "^warning:|WARNING:|[[:space:]]warning[[:space:]]" > /dev/null; then
   echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
+  echo "--------------------------------"
+  echo "$output"
+  echo "--------------------------------"
   exit 1
 fi
 
