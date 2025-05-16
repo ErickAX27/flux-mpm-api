@@ -81,6 +81,11 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
       //   loginCredentials: authentication.props.loginCredentials
       // })
 
+      // const newAuthentication = new AuthenticationEntity({
+      //   userName: '',
+      //   loginCredentials: authentication.props.loginCredentials
+      // })
+
       // if (!newAuthentication || !newAuthentication.props.authState?.isAuthenticated) {
       //   throw new Error('Error al iniciar sesión, no se pudo obtener el estado de autenticación')
       // }

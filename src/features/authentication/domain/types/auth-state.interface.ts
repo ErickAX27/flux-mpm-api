@@ -1,4 +1,4 @@
-import { IUser } from '../../../user/domain/types/user.interface'
+import { IUser } from '../../../user/domain/types/user.interface.js'
 
 /**
  * Interfaz que define el estado de autenticación

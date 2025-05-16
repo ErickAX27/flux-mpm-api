@@ -1,5 +1,5 @@
-import { IAuthState } from './auth-state.interface'
-import { ILoginCredentials } from './login-credentials.interface'
+import { IAuthState } from './auth-state.interface.js'
+import { ILoginCredentials } from './login-credentials.interface.js'
 
 /**
  * Interfaz que define la estructura de autenticación
