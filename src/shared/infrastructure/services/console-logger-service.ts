@@ -29,12 +29,15 @@ export class ConsoleLoggerService extends LoggerService {
 
     switch (level) {
       case LogLevel.DEBUG:
+        // eslint-disable-next-line no-console
         console.debug(formattedMessage, context)
         break
       case LogLevel.INFO:
+        // eslint-disable-next-line no-console
         console.info(formattedMessage, context)
         break
       case LogLevel.WARN:
+        // eslint-disable-next-line no-console
         console.warn(formattedMessage, context)
         break
       case LogLevel.ERROR:

@@ -31,6 +31,11 @@ export default [
       'comma-dangle': ['error', 'never'],
       indent: ['error', 2],
 
+      // Console rules
+      'no-console': ['error', {
+        allow: ['error']
+      }],
+
       // Overriding Prettier rules to ensure no trailing commas
       'prettier/prettier': [
         'error',
