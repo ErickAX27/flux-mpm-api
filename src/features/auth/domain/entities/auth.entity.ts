@@ -21,7 +21,7 @@ export class AuthEntity {
    * // authProps contiene { token: 'abc123', userId: '456' }
    */
   get props(): IAuth {
-    console.error('buihbui')
+    // console.error('buihbui')
     return this.properties
   }
 }
