@@ -16,8 +16,11 @@ if [ $build_status -ne 0 ]; then
   exit 1
 fi
 
+# Filtrar warnings conocidos que se pueden ignorar
+filtered_output=$(echo "$output" | grep -v "ExperimentalWarning: Importing JSON modules is an experimental feature")
+
 # Verificar si hay warnings reales en la salida (ignorando falsos positivos)
-if echo "$output" | grep -E "^warning:|WARNING:|[[:space:]]warning[[:space:]]" > /dev/null; then
+if echo "$filtered_output" | grep -E "^warning:|WARNING:|[[:space:]]warning[[:space:]]" > /dev/null; then
   echo "❌ El build contiene warnings. Por favor, corrija los warnings antes de hacer push."
   echo "--------------------------------"
   echo "$output"
