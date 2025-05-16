@@ -1,0 +1,20 @@
+{
+  "common": {
+    "welcome": "Welcome",
+    "error": "Error",
+    "success": "Success"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Register"
+  },
+  "authentication": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Register"
+  },
+  "exceptions": {
+    "login": "Login failed"
+  }
+}

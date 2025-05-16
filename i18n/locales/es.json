@@ -1,0 +1,20 @@
+{
+  "common": {
+    "welcome": "Bienvenido",
+    "error": "Error",
+    "success": "Éxito"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "register": "Registrarse"
+  },
+  "authentication": {
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "register": "Registrarse"
+  },
+  "exceptions": {
+    "login": "Error al iniciar sesión"
+  }
+}
