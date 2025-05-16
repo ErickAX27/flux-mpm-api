@@ -48,5 +48,9 @@ if echo "$filtered_output" | grep -i "warning" > /dev/null; then
   exit 1
 fi
 
-echo "✅ Build exitoso! Procediendo con el push..."
+echo ""
+echo "✅ Build exitoso!"
+echo ""
+echo "Procediendo con el push..."
+echo ""
 exit 0
