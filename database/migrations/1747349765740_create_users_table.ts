@@ -17,6 +17,7 @@ export default class extends BaseSchema {
       table.string('photo').nullable()
       table.tinyint('active').notNullable().defaultTo(1)
       table.integer('role_id').unsigned().references('id').inTable('roles').notNullable()
+      table.integer('person_id').unsigned().references('id').inTable('people').onDelete('CASCADE')
 
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()

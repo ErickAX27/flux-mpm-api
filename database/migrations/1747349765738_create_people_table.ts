@@ -14,7 +14,6 @@ export default class extends BaseSchema {
       table.string('phone').nullable()
       table.string('personal_email').nullable()
       table.date('birth_date').notNullable()
-      table.integer('user_id').unsigned().references('id').inTable('users').onDelete('CASCADE')
 
       table.timestamp('created_at')
       table.timestamp('updated_at')

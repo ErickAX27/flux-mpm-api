@@ -2,9 +2,9 @@ import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { compose } from '@adonisjs/core/helpers'
 import hash from '@adonisjs/core/services/hash'
-import { BaseModel, column, belongsTo, hasOne } from '@adonisjs/lucid/orm'
+import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
-import type { BelongsTo, HasOne } from '@adonisjs/lucid/types/relations'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Role from './role.js'
 import Person from './person.js'
 
@@ -32,6 +32,9 @@ export default class User extends compose(BaseModel, authFinder) {
   @column()
   declare roleId: number
 
+  @column()
+  declare personId: number
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
@@ -44,15 +47,15 @@ export default class User extends compose(BaseModel, authFinder) {
   @belongsTo(() => Role)
   declare role: BelongsTo<typeof Role>
 
-  @hasOne(() => Person)
-  declare person: HasOne<typeof Person>
+  @belongsTo(() => Person)
+  declare person: BelongsTo<typeof Person>
 
   static accessTokens = DbAccessTokensProvider.forModel(User, {
     expiresIn: '1h',
     prefix: 'oat_',
     table: 'auth_access_tokens',
     type: 'auth_token',
-    tokenSecretLength: 40,
+    tokenSecretLength: 40
   })
 
   static softDelete = true
