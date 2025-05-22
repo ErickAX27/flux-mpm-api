@@ -3,23 +3,36 @@ import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
 /**
- * Auth middleware is used authenticate HTTP requests and deny
- * access to unauthenticated users.
+ * Middleware de autenticación que verifica el token Bearer en el encabezado Authorization
  */
 export default class AuthMiddleware {
   /**
-   * The URL to redirect to, when authentication fails
+   * URL a la que redirigir cuando la autenticación falla
    */
   redirectTo = '/login'
 
   async handle(
     ctx: HttpContext,
     next: NextFn,
-    options: {
+    _options: {
       guards?: (keyof Authenticators)[]
     } = {}
   ) {
-    await ctx.auth.authenticateUsing(options.guards, { loginRoute: this.redirectTo })
-    return next()
+    const authHeader = ctx.request.header('Authorization')
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return ctx.response.status(401).json({
+        error: 'Token de autenticación no proporcionado o inválido'
+      })
+    }
+
+    try {
+      await ctx.auth.use('api').authenticate()
+      return next()
+    } catch {
+      return ctx.response.status(401).json({
+        error: 'Token de autenticación inválido o expirado'
+      })
+    }
   }
 }

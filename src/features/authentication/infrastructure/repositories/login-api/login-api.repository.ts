@@ -5,25 +5,43 @@ import { RequiredFieldException } from '../../../../../shared/domain/exceptions/
 import { InvalidFieldFormatException } from '../../../../../shared/domain/exceptions/invalid-field-format.exception.js'
 import { RequiredAllFieldsException } from '../../../../../shared/domain/exceptions/required-all-fields.exception.js'
 // import { AuthenticationLocalStorageService } from '../../services/authentication-local-storage.service.js'
-import { AxiosError } from 'axios'
-import { HttpService } from '../../../../../shared/infrastructure/services/http-service.js'
+import User from '../../../../../../app/models/user.js'
+import { HttpContext } from '@adonisjs/http-server'
+
+interface LoginSuccessResponse {
+  acceso: 'acceso concedido'
+  token: string
+}
+
+interface LoginErrorResponse {
+  acceso: 'acceso denegado'
+  mensaje: string
+}
+
+
+interface CurrentUserResponse {
+  id: number
+  email: string
+  fullName: string | null
+  createdAt: string
+  updatedAt: string | null
+}
+
+type LoginResponse = LoginSuccessResponse | LoginErrorResponse
 
 /**
- * Repositorio que implementa la comunicación con la API para procesos de autenticación
+ * Repositorio que implementa la comunicación con la base de datos para procesos de autenticación
  * @class LoginAPIRepository
  */
-export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
+export class LoginAPIRepository implements AuthenticationPorts {
   /**
-   * Realiza el proceso de autenticación del usuario contra la API
-   * <br />
-   * - Se almacena el token de autenticación en el almacenamiento local para futuras solicitudes.
-   * @param {AuthenticationEntity} authentication: Authentication - Objeto Authentication con las credenciales de inicio de sesión
+   * Realiza el proceso de autenticación del usuario contra la base de datos
    * @param {AuthenticationEntity} authentication - Objeto Authentication con las credenciales de inicio de sesión
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a un objeto Authentication con los datos del usuario y token de sesión
    * @throws { RequiredAllFieldsException } si no se proporcionan las credenciales
    * @throws { RequiredFieldException } si algún campo de las credenciales está vacío
    * @throws { InvalidFieldFormatException } si algún campo de las credenciales tiene formato inválido
-   * @throws { Error } si hay problemas de conexión con la API
+   * @throws { Error } si hay problemas de conexión con la base de datos
    */
   async login(authentication: AuthenticationEntity): Promise<AuthenticationEntity> {
     try {
@@ -36,72 +54,111 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
         authentication.props.loginCredentials.password
       )
 
-      const response = await HttpService.post('/auth/login', {
-        userEmail: authentication.props.loginCredentials.email,
-        userPassword: authentication.props.loginCredentials.password
-      })
+      const user = await User.verifyCredentials(
+        authentication.props.loginCredentials.email,
+        authentication.props.loginCredentials.password
+      )
 
-      if (response.status !== 200) {
-        // throw new Error(response.data.message)
-        throw new Error('Error al iniciar sesión, no se pudo obtener el token de autenticación')
-      }
+      // Creamos el token con expiración de 1 hora
+      const token = await User.accessTokens.create(user, ['*'], { expiresIn: '1h' })
+      const tokenJson = token.toJSON ? token.toJSON() : token
 
-      // const responseData = response.data.data
-
-      // if (!responseData.token) {
-      //   throw new Error('Error al iniciar sesión, no se pudo obtener el token de autenticación')
-      // }
-
-      // HttpService.setBearerToken(responseData.token)
-
-      // const userName = await this.getSessionUserName()
-      // const user = {
-      //   id: responseData.user.userId,
-      //   email: responseData.user.userEmail,
-      //   password: responseData.user.userPassword,
-      //   token: responseData.token,
-      //   pinCode: responseData.user.userPinCode,
-      //   active: responseData.user.userActive,
-      //   personId: responseData.user.personId,
-      //   roleId: responseData.user.roleId,
-      //   pinCodeExpiresAt: responseData.user.pinCodeExpiresAt,
-      //   businessAccess: responseData.user.businessAccess,
-      //   createdAt: responseData.user.createdAt,
-      //   updatedAt: responseData.user.updatedAt,
-      //   deletedAt: responseData.user.deletedAt
-      // }
-
-      // const newAuthentication = new AuthenticationEntity({
-      //   authState: {
-      //     user: user,
-      //     token: responseData.token,
-      //     isAuthenticated: true
-      //   },
-      //   userName: userName,
-      //   loginCredentials: authentication.props.loginCredentials
-      // })
-
-      const newAuthentication = new AuthenticationEntity({
-        userName: '',
+      return new AuthenticationEntity({
+        authState: {
+          user: {
+            id: user.id,
+            password:'[REDACTED]',
+            email: user.email,
+            role_id: user.roleId,
+          },
+          // @ts-ignore
+          token: tokenJson.token,
+          isAuthenticated: true
+        },
         loginCredentials: authentication.props.loginCredentials
       })
+    } catch {
+      throw new Error('Credenciales inválidas')
+    }
+  }
 
-      // if (!newAuthentication || !newAuthentication.props.authState?.isAuthenticated) {
-      //   throw new Error('Error al iniciar sesión, no se pudo obtener el estado de autenticación')
-      // }
-
-      // const authenticationLocalStorageService = new AuthenticationLocalStorageService()
-      // await authenticationLocalStorageService.localStoreAuthentication(newAuthentication)
-
-      return newAuthentication
-    } catch (error) {
-      if (error instanceof AxiosError && error.response) {
-        throw new Error(error.response.data.message || 'Error al iniciar sesión')
+  /**
+   * Cierra la sesión del usuario actual
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
+   * @throws { Error } si hay problemas al cerrar la sesión
+   */
+  async logout(httpContext: HttpContext): Promise<void> {
+    try {
+      const user = await httpContext.auth.use('api').authenticate()
+      if (!user) {
+        throw new Error('No hay usuario autenticado')
       }
 
-      throw new Error(
-        error instanceof Error ? error.message : 'Error de conexión. Intenta nuevamente.'
-      )
+      const token = user.currentAccessToken
+      if (!token) {
+        throw new Error('No hay token de sesión activo')
+      }
+      
+      await User.accessTokens.delete(user, token.identifier)
+    } catch {
+      throw new Error('Error al cerrar sesión')
+    }
+  }
+
+  /**
+   * Obtiene la información del usuario actual
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a un objeto Authentication con los datos del usuario
+   * @throws { Error } si hay problemas al obtener la información del usuario
+   */
+  async getCurrentUser(httpContext: HttpContext): Promise<AuthenticationEntity> {
+    try {
+      const user = await httpContext.auth.use('api').authenticate()
+      if (!user) {
+        throw new Error('No hay usuario autenticado')
+      }
+
+      const token = user.currentAccessToken
+      if (!token) {
+        throw new Error('No hay token de sesión activo')
+      }
+      
+      return new AuthenticationEntity({
+        authState: {
+          user: {
+            id: user.id,
+            password:'[REDACTED]',
+            email: user.email,
+            role_id: user.roleId,
+          },
+          // @ts-ignore
+          token: token.token,
+          isAuthenticated: true
+        }
+      })
+    } catch {
+      throw new Error('No se pudo obtener la información del usuario')
+    }
+  }
+
+  /**
+   * Obtiene el estado de autenticación del usuario
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos de sesión
+   */
+  // @ts-ignore
+  async getAuthState(httpContext: HttpContext): Promise<AuthenticationEntity> {
+    try {
+      const currentUser = await this.getCurrentUser(httpContext)
+      return currentUser
+    } catch {
+      return new AuthenticationEntity({
+        authState: {
+          token: '',
+          isAuthenticated: false
+        }
+      })
     }
   }
 

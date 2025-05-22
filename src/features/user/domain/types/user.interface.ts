@@ -1,13 +1,15 @@
 /**
- * Interfaz que define el tipo de usuario
+ * Interfaz que define el tipo de usuario según la migración y el modelo
  * @interface IUser
  */
 export interface IUser {
   /**
    * ID del usuario
-   * @type {number | null}
+   * @type {number}
    */
-  id: number | null
+  id: number
+
+ 
 
   /**
    * Correo electrónico del usuario
@@ -22,62 +24,11 @@ export interface IUser {
   password: string
 
   /**
-   * Token del usuario
-   * @type {string | null}
-   */
-  token: string | null
-
-  /**
-   * Código PIN del usuario
-   * @type {string | null}
-   */
-  pinCode: string | null
-
-  /**
    * ID del rol del usuario
-   * @type {number}
+   * @type {number | null}
    */
-  roleId: number
+  role_id: number | null
 
-  /**
-   * Fecha de expiración del código PIN
-   * @type {Date | null}
-   */
-  pinCodeExpiresAt: Date | null
 
-  /**
-   * Acceso a la empresa
-   * @type {string | null}
-   */
-  businessAccess: string | null
 
-  /**
-   * Fecha de creación del usuario
-   * @type {Date | null}
-   */
-  createdAt: Date | null
-
-  /**
-   * Fecha de actualización del usuario
-   * @type {Date | null}
-   */
-  updatedAt: Date | null
-
-  /**
-   * Fecha de eliminación del usuario
-   * @type {Date | null}
-   */
-  deletedAt: Date | null
-
-  /**
-   * Indica si el usuario está activo
-   * @type {boolean}
-   */
-  active: boolean
-
-  /**
-   * ID de la persona del usuario
-   * @type {number}
-   */
-  personId: number
 }
