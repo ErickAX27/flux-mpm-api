@@ -20,4 +20,4 @@ export class LogoutAuthenticationUsecase {
   async run(httpContext: HttpContext): Promise<void> {
     return this.authenticationPorts.logout(httpContext)
   }
-} 
+}

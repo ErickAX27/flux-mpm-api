@@ -8,27 +8,6 @@ import { RequiredAllFieldsException } from '../../../../../shared/domain/excepti
 import User from '../../../../../../app/models/user.js'
 import { HttpContext } from '@adonisjs/http-server'
 
-interface LoginSuccessResponse {
-  acceso: 'acceso concedido'
-  token: string
-}
-
-interface LoginErrorResponse {
-  acceso: 'acceso denegado'
-  mensaje: string
-}
-
-
-interface CurrentUserResponse {
-  id: number
-  email: string
-  fullName: string | null
-  createdAt: string
-  updatedAt: string | null
-}
-
-type LoginResponse = LoginSuccessResponse | LoginErrorResponse
-
 /**
  * Repositorio que implementa la comunicación con la base de datos para procesos de autenticación
  * @class LoginAPIRepository
@@ -67,9 +46,9 @@ export class LoginAPIRepository implements AuthenticationPorts {
         authState: {
           user: {
             id: user.id,
-            password:'[REDACTED]',
+            password: '[REDACTED]',
             email: user.email,
-            role_id: user.roleId,
+            roleId: user.roleId
           },
           // @ts-ignore
           token: tokenJson.token,
@@ -99,7 +78,7 @@ export class LoginAPIRepository implements AuthenticationPorts {
       if (!token) {
         throw new Error('No hay token de sesión activo')
       }
-      
+
       await User.accessTokens.delete(user, token.identifier)
     } catch {
       throw new Error('Error al cerrar sesión')
@@ -123,14 +102,14 @@ export class LoginAPIRepository implements AuthenticationPorts {
       if (!token) {
         throw new Error('No hay token de sesión activo')
       }
-      
+
       return new AuthenticationEntity({
         authState: {
           user: {
             id: user.id,
-            password:'[REDACTED]',
+            password: '[REDACTED]',
             email: user.email,
-            role_id: user.roleId,
+            roleId: user.roleId
           },
           // @ts-ignore
           token: token.token,

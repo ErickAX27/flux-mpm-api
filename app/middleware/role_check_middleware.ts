@@ -4,7 +4,7 @@ export default class RoleCheckMiddleware {
   public async handle(
     ctx: HttpContext,
     next: () => Promise<void>,
-    options: { allowedRoles: string[] } 
+    options: { allowedRoles: string[] }
   ) {
     const { auth, response } = ctx
 
@@ -16,8 +16,8 @@ export default class RoleCheckMiddleware {
     await user.load('roleId')
 
     if (!user.role || !options.allowedRoles.includes(user.role.name)) {
-      return response.forbidden({ 
-        message: `Requiere uno de estos roles: ${options.allowedRoles.join(', ')}` 
+      return response.forbidden({
+        message: `Requiere uno de estos roles: ${options.allowedRoles.join(', ')}`
       })
     }
 

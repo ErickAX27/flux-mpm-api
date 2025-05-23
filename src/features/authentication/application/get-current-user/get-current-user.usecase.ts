@@ -21,4 +21,4 @@ export class GetCurrentUserUsecase {
   async run(httpContext: HttpContext): Promise<AuthenticationEntity> {
     return this.authenticationPorts.getCurrentUser(httpContext)
   }
-} 
+}

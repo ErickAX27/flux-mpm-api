@@ -9,8 +9,6 @@ export interface IUser {
    */
   id: number
 
- 
-
   /**
    * Correo electrónico del usuario
    * @type {string}
@@ -27,8 +25,5 @@ export interface IUser {
    * ID del rol del usuario
    * @type {number | null}
    */
-  role_id: number | null
-
-
-
+  roleId: number | null
 }

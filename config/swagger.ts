@@ -1,4 +1,6 @@
 import swaggerJsdoc from 'swagger-jsdoc'
+import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 const options = {
   definition: {
@@ -15,11 +17,11 @@ const options = {
     servers: [
       {
         url: 'http://localhost:3333',
-        description: 'Servidor de desarrollo',
+        description: 'Servidor de desarrollo'
       },
       {
         url: 'https://api.flux.com',
-        description: 'Servidor de producción',
+        description: 'Servidor de producción'
       }
     ],
     components: {
@@ -29,8 +31,8 @@ const options = {
           scheme: 'bearer',
           bearerFormat: 'JWT',
           description: 'Ingrese el token JWT en el formato: Bearer <token>'
-        },
-      },
+        }
+      }
     },
     tags: [
       {
@@ -39,7 +41,9 @@ const options = {
       }
     ]
   },
-  apis: ['./app/controllers/*.ts'], // Ruta a los archivos que contienen las anotaciones
+  apis: ['./app/controllers/*.ts']
 }
 
-export const swaggerSpec = swaggerJsdoc(options) 
+const swaggerSpec = swaggerJsdoc(options)
+
+export { swaggerSpec }

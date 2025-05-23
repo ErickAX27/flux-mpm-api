@@ -17,7 +17,8 @@ export default [
       'node_modules/**',
       'config/**',
       'bin/**',
-      'adonisrc.ts'
+      'adonisrc.ts',
+      'public/**'
     ],
     plugins: {
       jsdoc,

@@ -26,4 +26,4 @@ export default class Role extends BaseModel {
   declare users: HasMany<typeof User>
 
   static softDelete = true
-} 
+}

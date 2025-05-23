@@ -1,4 +1,3 @@
-import type { Authenticators } from '@adonisjs/auth/types'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
@@ -11,15 +10,9 @@ export default class AuthMiddleware {
    */
   redirectTo = '/login'
 
-  async handle(
-    ctx: HttpContext,
-    next: NextFn,
-    _options: {
-      guards?: (keyof Authenticators)[]
-    } = {}
-  ) {
+  async handle(ctx: HttpContext, next: NextFn) {
     const authHeader = ctx.request.header('Authorization')
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return ctx.response.status(401).json({
         error: 'Token de autenticación no proporcionado o inválido'

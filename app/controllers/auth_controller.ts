@@ -80,10 +80,16 @@ export default class AuthController {
    *       401:
    *         description: No autorizado
    */
-  async logout({ response, auth }: HttpContext) {
+  async logout({ response, auth, request, logger, containerResolver, params }: HttpContext) {
     try {
-      // @ts-ignore
-      await this.loginController.logout({ response, auth })
+      await this.loginController.logout({
+        response,
+        auth,
+        request,
+        logger,
+        containerResolver,
+        params
+      } as HttpContext)
       return response.status(200).json({ mensaje: 'Sesión cerrada exitosamente' })
     } catch (error) {
       return response.status(500).json({
@@ -118,15 +124,28 @@ export default class AuthController {
    *       401:
    *         description: No autorizado
    */
-  async getCurrentUser({ response, auth }: HttpContext) {
+  async getCurrentUser({
+    response,
+    auth,
+    request,
+    logger,
+    containerResolver,
+    params
+  }: HttpContext) {
     try {
-      // @ts-ignore
-      const userInfo = await this.loginController.getCurrentUserInfo({ response, auth })
+      const userInfo = await this.loginController.getCurrentUserInfo({
+        response,
+        auth,
+        request,
+        logger,
+        containerResolver,
+        params
+      } as HttpContext)
       return response.status(200).json(userInfo)
     } catch (error) {
       return response.status(401).json({
-        mensaje: error instanceof Error ? error.message : 'Error al obtener información del usuario',
+        mensaje: error instanceof Error ? error.message : 'Error al obtener información del usuario'
       })
     }
   }
-} 
+}
