@@ -13,7 +13,7 @@ export default class RoleCheckMiddleware {
       return response.unauthorized({ message: 'Usuario no autenticado' })
     }
 
-    await user.load('roleId')
+    await user.load('role')
 
     if (!user.role || !options.allowedRoles.includes(user.role.name)) {
       return response.forbidden({

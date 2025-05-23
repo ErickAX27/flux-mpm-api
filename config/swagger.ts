@@ -1,6 +1,4 @@
 import swaggerJsdoc from 'swagger-jsdoc'
-import { join } from 'node:path'
-import { readFileSync } from 'node:fs'
 
 const options = {
   definition: {
