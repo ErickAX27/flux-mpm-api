@@ -12,9 +12,7 @@ const authController = (): Promise<typeof import('../app/controllers/auth_contro
 import { middleware } from './kernel.js'
 import { swaggerSpec } from '../config/swagger.js'
 
-// Servir la interfaz de Swagger UI
-// Elimina todas las rutas manuales de Swagger y reemplázalas por:
-router.get('/api-docs', middleware.swagger) // Asegúrate de registrar el middleware
+router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
 })

@@ -7,12 +7,13 @@ import { RequiredAllFieldsException } from '../../../../../shared/domain/excepti
 // import { AuthenticationLocalStorageService } from '../../services/authentication-local-storage.service.js'
 import User from '../../../../../../app/models/user.js'
 import { HttpContext } from '@adonisjs/http-server'
+import { IToken } from './types/token.interface.js'
 
 /**
  * Repositorio que implementa la comunicación con la base de datos para procesos de autenticación
  * @class LoginAPIRepository
  */
-export class LoginAPIRepository implements AuthenticationPorts {
+export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
   /**
    * Realiza el proceso de autenticación del usuario contra la base de datos
    * @param {AuthenticationEntity} authentication - Objeto Authentication con las credenciales de inicio de sesión
@@ -40,7 +41,7 @@ export class LoginAPIRepository implements AuthenticationPorts {
 
       // Creamos el token con expiración de 1 hora
       const token = await User.accessTokens.create(user, ['*'], { expiresIn: '1h' })
-      const tokenJson = token.toJSON ? token.toJSON() : token
+      const tokenJson = (token.toJSON ? token.toJSON() : token) as IToken
 
       return new AuthenticationEntity({
         authState: {
@@ -50,7 +51,6 @@ export class LoginAPIRepository implements AuthenticationPorts {
             email: user.email,
             roleId: user.roleId
           },
-          // @ts-ignore
           token: tokenJson.token,
           isAuthenticated: true
         },

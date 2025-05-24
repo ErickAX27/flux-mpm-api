@@ -53,9 +53,12 @@ export default class AuthController {
    */
   async login({ request, response }: HttpContext) {
     try {
-      // @ts-ignore
-      const loginData: ILoginAuthenticationDTO = request.body()
-      const result = await this.loginController.login(loginData)
+      const loginCredentials: ILoginAuthenticationDTO = {
+        email: request.input('email'),
+        password: request.input('password')
+      }
+      // const loginData: ILoginAuthenticationDTO = request.body()
+      const result = await this.loginController.login(loginCredentials)
       return response.status(200).json(result)
     } catch (error) {
       return response.status(401).json({
