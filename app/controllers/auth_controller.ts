@@ -94,7 +94,7 @@ export default class AuthController {
   /**
    * @swagger
    * /api/v1/auth/logout:
-   *   post:
+   *   delete:
    *     tags: [Autenticación]
    *     summary: Cerrar sesión
    *     description: Invalida el token JWT actual y cierra la sesión del usuario

@@ -37,7 +37,7 @@ export class LoginRepository implements Pick<AuthenticationPorts, 'login'> {
       )
 
       // Creamos el token con expiración de 1 hora
-      const token = await User.accessTokens.create(user, ['*'], { expiresIn: '1h' })
+      const token = await User.accessTokens.create(user, ['*'], { expiresIn: '24h' })
       const tokenJson = (token.toJSON ? token.toJSON() : token) as IToken
 
       return new AuthenticationEntity({
