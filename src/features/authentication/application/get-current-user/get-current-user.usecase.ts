@@ -1,5 +1,5 @@
-import { IUser } from '../../domain/types/user.interface.js'
 import { AuthenticationEntity } from '../../domain/entities/authentication.entity.js'
+import { IAuthUser } from '../../domain/types/user.interface.js'
 import { AuthenticationPorts } from '../../domain/ports/authentication.ports.js'
 
 /**
@@ -15,10 +15,10 @@ export class GetCurrentUserUsecase {
 
   /**
    * Ejecuta el proceso de obtención del usuario actual
-   * @param {IUser} user - Usuario del cual se desea obtener la información
+   * @param {IAuthUser} user - Usuario del cual se desea obtener la información
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos del usuario
    */
-  async run(user: IUser): Promise<AuthenticationEntity> {
-    return this.authenticationPorts.getCurrentUser(user)
+  async run(user: IAuthUser): Promise<AuthenticationEntity> {
+    return await this.authenticationPorts.getCurrentUser(user)
   }
 }

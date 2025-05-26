@@ -2,10 +2,9 @@
 // import { LoginCredentials } from '../models/User';
 
 /**
- * Repositorio de usuarios
- * @interface UserRepository
+ * Interfaz que define los métodos del repositorio de usuarios
  */
-export interface UserRepository {
+export interface IUserRepository {
   // changePassword(password: string): Promise<void>;
   // login(credentials: LoginCredentials): Promise<{ user: IUser; token: string }>;
   // saveAuthState(token: string, user: IUser): Promise<void>;

@@ -1,7 +1,7 @@
 import { AuthenticationEntity } from '../../../domain/entities/authentication.entity.js'
 import { AuthenticationPorts } from '../../../domain/ports/authentication.ports.js'
 import User from '../../../../../../app/models/user.js'
-import { IUser } from '../../../domain/types/user.interface.js'
+import { IAuthUser } from '../../../domain/types/user.interface.js'
 
 /**
  * Repositorio que implementa la comunicación con la base de datos para obtener la información del usuario actual
@@ -10,11 +10,11 @@ import { IUser } from '../../../domain/types/user.interface.js'
 export class GetCurrentUserRepository implements Pick<AuthenticationPorts, 'getCurrentUser'> {
   /**
    * Obtiene la información del usuario actual
-   * @param {IUser} user - Usuario del cual se desea obtener la información
+   * @param {IAuthUser} user - Usuario del cual se desea obtener la información
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a un objeto Authentication con los datos del usuario
    * @throws { Error } si hay problemas al obtener la información del usuario
    */
-  async getCurrentUser(user: IUser): Promise<AuthenticationEntity> {
+  async getCurrentUser(user: IAuthUser): Promise<AuthenticationEntity> {
     try {
       const foundUser = await User.find(user.id)
       if (!foundUser) {

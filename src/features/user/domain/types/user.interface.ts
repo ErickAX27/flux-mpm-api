@@ -1,8 +1,8 @@
 /**
  * Interfaz que define el tipo de usuario según la migración y el modelo
- * @interface Iuser
+ * @interface IUser
  */
-export interface Iuser {
+export interface IUser {
   /**
    * ID del usuario
    * @type {number}
@@ -23,9 +23,9 @@ export interface Iuser {
 
   /**
    * ID del rol del usuario
-   * @type {number | null}
+   * @type {number}
    */
-  roleId: number | null
+  roleId: number
 
   /**
    * Token del usuario

@@ -1,5 +1,5 @@
-import { IUser } from '../types/user.interface.js'
 import { AuthenticationEntity } from '../entities/authentication.entity.js'
+import { IAuthUser } from '../types/user.interface.js'
 
 /**
  * Interfaz que define los puertos de autenticación para la comunicación con servicios externos
@@ -17,17 +17,17 @@ export interface AuthenticationPorts {
 
   /**
    * Cierra la sesión del usuario actual
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IAuthUser} user - Usuario que desea cerrar sesión
    * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
    */
-  logout(user: IUser): Promise<void>
+  logout(user: IAuthUser): Promise<void>
 
   /**
    * Obtiene la información del usuario actual
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IAuthUser} user - Usuario del cual se desea obtener la información
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos del usuario
    */
-  getCurrentUser(user: IUser): Promise<AuthenticationEntity>
+  getCurrentUser(user: IAuthUser): Promise<AuthenticationEntity>
 
   // /**
   //  * Guarda las credenciales del usuario en el almacenamiento local para futuras autenticaciones,

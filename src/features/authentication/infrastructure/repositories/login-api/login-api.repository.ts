@@ -5,7 +5,7 @@ import { InvalidFieldFormatException } from '../../../../../shared/domain/except
 import { RequiredAllFieldsException } from '../../../../../shared/domain/exceptions/required-all-fields.exception.js'
 import User from '../../../../../../app/models/user.js'
 import { IToken } from './types/token.interface.js'
-import { IUser } from '../../../domain/types/user.interface.js'
+import { IUser } from '../../../../user/domain/types/user.interface.js'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 

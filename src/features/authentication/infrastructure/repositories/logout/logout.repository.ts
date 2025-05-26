@@ -1,5 +1,5 @@
 import { AuthenticationPorts } from '../../../domain/ports/authentication.ports.js'
-import { IUser } from '../../../domain/types/user.interface.js'
+import { IAuthUser } from '../../../domain/types/user.interface.js'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 
@@ -10,11 +10,11 @@ import { DateTime } from 'luxon'
 export class LogoutRepository implements Pick<AuthenticationPorts, 'logout'> {
   /**
    * Cierra la sesión del usuario actual
-   * @param {IUser} user - Usuario que desea cerrar sesión
+   * @param {IAuthUser} user - Usuario que desea cerrar sesión
    * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
    * @throws { Error } si hay problemas al cerrar la sesión
    */
-  async logout(user: IUser): Promise<void> {
+  async logout(user: IAuthUser): Promise<void> {
     try {
       const tokenableId = user.id
 

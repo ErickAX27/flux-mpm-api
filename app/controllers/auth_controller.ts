@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { LoginController } from '../../src/features/authentication/infrastructure/controllers/login/login.controller.js'
 import { GetCurrentUserController } from '../../src/features/authentication/infrastructure/controllers/get-current-user/get-current-user.controller.js'
 import { ILoginAuthenticationDTO } from '../../src/features/authentication/application/login-authentication/login-authentication.dto.js'
-import { IUser } from '../../src/features/authentication/domain/types/user.interface.js'
+import { IAuthUser } from '../../src/features/authentication/domain/types/user.interface.js'
 import { LogoutController } from '../../src/features/authentication/infrastructure/controllers/logout/logout.controller.js'
 
 /**
@@ -127,7 +127,7 @@ export default class AuthController {
    */
   async logout(httpContext: HttpContext) {
     const tokenuser = await httpContext.auth.use('api').authenticate()
-    const iuser: IUser = {
+    const iuser: IAuthUser = {
       id: tokenuser?.id || 0,
       token: httpContext.request.header('authorization') || ''
     }
@@ -188,7 +188,7 @@ export default class AuthController {
    */
   async getCurrentUser(httpContext: HttpContext) {
     const tokenuser = await httpContext.auth.use('api').authenticate()
-    const user: IUser = {
+    const user: IAuthUser = {
       id: tokenuser?.id || 0,
       token: httpContext.request.header('authorization') || ''
     }
