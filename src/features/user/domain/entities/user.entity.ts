@@ -1,4 +1,4 @@
-import { IUser } from '../types/user.interface.js'
+import { Iuser } from '../types/user.interface.js'
 
 /**
  * Entidad de usuario
@@ -7,15 +7,15 @@ import { IUser } from '../types/user.interface.js'
 export class UserEntity {
   /**
    * Constructor de la entidad de usuario
-   * @param {IUser} properties - Propiedades del usuario
+   * @param {Iuser} properties - Propiedades del usuario
    */
-  constructor(private readonly properties: IUser) {}
+  constructor(private readonly properties: Iuser) {}
 
   /**
    * Obtiene las propiedades del usuario
-   * @returns {IUser} Propiedades del usuario
+   * @returns {Iuser} Propiedades del usuario
    */
-  get props(): IUser {
+  get props(): Iuser {
     return this.properties
   }
 }
