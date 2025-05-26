@@ -1,5 +1,5 @@
+import { IUser } from '../types/user.interface.js'
 import { AuthenticationEntity } from '../entities/authentication.entity.js'
-import type { HttpContext } from '@adonisjs/core/http'
 
 /**
  * Interfaz que define los puertos de autenticación para la comunicación con servicios externos
@@ -20,14 +20,14 @@ export interface AuthenticationPorts {
    * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
    * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
    */
-  logout(httpContext: HttpContext): Promise<void>
+  logout(user: IUser): Promise<void>
 
   /**
    * Obtiene la información del usuario actual
    * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos del usuario
    */
-  getCurrentUser(httpContext: HttpContext): Promise<AuthenticationEntity>
+  getCurrentUser(user: IUser): Promise<AuthenticationEntity>
 
   // /**
   //  * Guarda las credenciales del usuario en el almacenamiento local para futuras autenticaciones,

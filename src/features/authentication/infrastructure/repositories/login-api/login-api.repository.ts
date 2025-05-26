@@ -1,13 +1,13 @@
 import { AuthenticationEntity } from '../../../domain/entities/authentication.entity.js'
 import { AuthenticationPorts } from '../../../domain/ports/authentication.ports.js'
-
 import { RequiredFieldException } from '../../../../../shared/domain/exceptions/required-field.exception.js'
 import { InvalidFieldFormatException } from '../../../../../shared/domain/exceptions/invalid-field-format.exception.js'
 import { RequiredAllFieldsException } from '../../../../../shared/domain/exceptions/required-all-fields.exception.js'
-// import { AuthenticationLocalStorageService } from '../../services/authentication-local-storage.service.js'
 import User from '../../../../../../app/models/user.js'
-import { HttpContext } from '@adonisjs/http-server'
 import { IToken } from './types/token.interface.js'
+import { IUser } from '../../../domain/types/user.interface.js'
+import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
 
 /**
  * Repositorio que implementa la comunicación con la base de datos para procesos de autenticación
@@ -63,42 +63,55 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
 
   /**
    * Cierra la sesión del usuario actual
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IUser} user - Usuario del cual se desea cerrar la sesión
    * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
    * @throws { Error } si hay problemas al cerrar la sesión
    */
-  async logout(httpContext: HttpContext): Promise<void> {
+  async logout(user: IUser): Promise<void> {
     try {
-      const user = await httpContext.auth.use('api').authenticate()
-      if (!user) {
-        throw new Error('No hay usuario autenticado')
+      const tokenableId = user.id
+
+      if (!tokenableId) {
+        throw new Error('Usuario no válido')
       }
 
-      const token = user.currentAccessToken
+      // Buscar el token más reciente no expirado
+      const token = await db
+        .from('auth_access_tokens')
+        .where('tokenable_id', tokenableId)
+        .andWhere('expires_at', '>', DateTime.now().toFormat('yyyy-MM-dd HH:mm:ss'))
+        .orderBy('created_at', 'desc')
+        .first()
+
       if (!token) {
-        throw new Error('No hay token de sesión activo')
+        throw new Error('No hay token activo para este usuario')
       }
 
-      await User.accessTokens.delete(user, token.identifier)
-    } catch {
-      throw new Error('Error al cerrar sesión')
+      // Eliminar el token encontrado
+      await db.from('auth_access_tokens').where('tokenable_id', token.id).delete()
+
+      return void 0
+    } catch (error) {
+      throw new Error(
+        `Error al cerrar sesión: ${error instanceof Error ? error.message : 'Error desconocido'}`
+      )
     }
   }
 
   /**
    * Obtiene la información del usuario actual
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IUser} user - Usuario del cual se desea obtener la información
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a un objeto Authentication con los datos del usuario
    * @throws { Error } si hay problemas al obtener la información del usuario
    */
-  async getCurrentUser(httpContext: HttpContext): Promise<AuthenticationEntity> {
+  async getCurrentUser(user: IUser): Promise<AuthenticationEntity> {
     try {
-      const user = await httpContext.auth.use('api').authenticate()
-      if (!user) {
-        throw new Error('No hay usuario autenticado')
+      const foundUser = await User.find(user.id)
+      if (!foundUser) {
+        throw new Error('Usuario no encontrado')
       }
 
-      const token = user.currentAccessToken
+      const token = user.token
       if (!token) {
         throw new Error('No hay token de sesión activo')
       }
@@ -106,32 +119,33 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
       return new AuthenticationEntity({
         authState: {
           user: {
-            id: user.id,
+            id: foundUser.id,
             password: '[REDACTED]',
-            email: user.email,
-            roleId: user.roleId
+            email: foundUser.email,
+            roleId: foundUser.roleId
           },
-          // @ts-ignore
-          token: token.token,
+          token: token,
           isAuthenticated: true
         }
       })
-    } catch {
-      throw new Error('No se pudo obtener la información del usuario')
+    } catch (error) {
+      throw new Error(
+        `No se pudo obtener la información del usuario: ${error instanceof Error ? error.message : 'Error desconocido'}`
+      )
     }
   }
 
   /**
    * Obtiene el estado de autenticación del usuario
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IUser} iuser - Usuario del cual se desea obtener el estado de autenticación
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos de sesión
    */
-  // @ts-ignore
-  async getAuthState(httpContext: HttpContext): Promise<AuthenticationEntity> {
+  async getAuthState(iuser: IUser): Promise<AuthenticationEntity> {
     try {
-      const currentUser = await this.getCurrentUser(httpContext)
+      const currentUser = await this.getCurrentUser(iuser)
       return currentUser
-    } catch {
+    } catch (error) {
+      console.error('Error al obtener el estado de autenticación:', error)
       return new AuthenticationEntity({
         authState: {
           token: '',

@@ -1,5 +1,5 @@
+import { IUser } from '../../domain/types/user.interface.js'
 import { AuthenticationPorts } from '../../domain/ports/authentication.ports.js'
-import type { HttpContext } from '@adonisjs/core/http'
 
 /**
  * Caso de uso para cerrar la sesión de un usuario
@@ -14,10 +14,10 @@ export class LogoutAuthenticationUsecase {
 
   /**
    * Ejecuta el proceso de cierre de sesión
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IUser} user - Usuario que desea cerrar sesión
    * @returns {Promise<void>} Promesa que se resuelve cuando la sesión se ha cerrado
    */
-  async run(httpContext: HttpContext): Promise<void> {
-    return this.authenticationPorts.logout(httpContext)
+  async run(user: IUser): Promise<void> {
+    return this.authenticationPorts.logout(user)
   }
 }

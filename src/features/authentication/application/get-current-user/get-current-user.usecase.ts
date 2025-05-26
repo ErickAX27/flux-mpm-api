@@ -1,6 +1,6 @@
+import { IUser } from '../../domain/types/user.interface.js'
 import { AuthenticationEntity } from '../../domain/entities/authentication.entity.js'
 import { AuthenticationPorts } from '../../domain/ports/authentication.ports.js'
-import type { HttpContext } from '@adonisjs/core/http'
 
 /**
  * Caso de uso para obtener la información del usuario actual
@@ -15,10 +15,10 @@ export class GetCurrentUserUsecase {
 
   /**
    * Ejecuta el proceso de obtención del usuario actual
-   * @param {HttpContext} httpContext - Contexto HTTP que contiene el objeto auth
+   * @param {IUser} user - Usuario del cual se desea obtener la información
    * @returns {Promise<AuthenticationEntity>} Promesa que resuelve a la entidad de autenticación con los datos del usuario
    */
-  async run(httpContext: HttpContext): Promise<AuthenticationEntity> {
-    return this.authenticationPorts.getCurrentUser(httpContext)
+  async run(user: IUser): Promise<AuthenticationEntity> {
+    return this.authenticationPorts.getCurrentUser(user)
   }
 }

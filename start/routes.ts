@@ -18,9 +18,9 @@ router.get('/api-docs.json', () => {
 })
 
 // Rutas de autenticación
-router.get('/auth/me', [authController, 'getCurrentUser']).use(middleware.auth())
-router.delete('/auth/logout', [authController, 'logout']).use(middleware.auth())
-router.post('/auth/login', [authController, 'login'])
+router.get('api/v1/auth/me', [authController, 'getCurrentUser']).use(middleware.auth())
+router.delete('api/v1/auth/logout', [authController, 'logout']).use(middleware.auth())
+router.post('api/v1/auth/login', [authController, 'login'])
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {
