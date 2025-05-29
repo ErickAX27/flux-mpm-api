@@ -30,12 +30,53 @@ const options = {
           bearerFormat: 'JWT',
           description: 'Ingrese el token JWT en el formato: Bearer <token>'
         }
+      },
+      schemas: {
+        Error: {
+          type: 'object',
+          properties: {
+            mensaje: {
+              type: 'string',
+              description: 'Mensaje de error descriptivo'
+            },
+            codigo: {
+              type: 'string',
+              description: 'Código de error único',
+              example: 'AUTH_001'
+            }
+          }
+        },
+        ValidationError: {
+          type: 'object',
+          properties: {
+            mensaje: {
+              type: 'string',
+              description: 'Mensaje de error de validación'
+            },
+            errores: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  campo: {
+                    type: 'string',
+                    description: 'Nombre del campo con error'
+                  },
+                  mensaje: {
+                    type: 'string',
+                    description: 'Mensaje de error específico del campo'
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     tags: [
       {
         name: 'Autenticación',
-        description: 'Endpoints para la gestión de autenticación'
+        description: 'Endpoints para la gestión de autenticación y autorización'
       }
     ]
   },

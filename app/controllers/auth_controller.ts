@@ -221,7 +221,7 @@ export default class AuthController {
    *   post:
    *     tags: [Autenticación]
    *     summary: Solicitar recuperación de contraseña
-   *     description: Envía un correo electrónico con un enlace para restablecer la contraseña
+   *     description: Envía un correo electrónico con un enlace para restablecer la contraseña. El enlace expirará en 5 minutos.
    *     operationId: requestPasswordRecovery
    *     requestBody:
    *       required: true
@@ -248,6 +248,12 @@ export default class AuthController {
    *                 message:
    *                   type: string
    *                   example: "Se ha enviado un correo con las instrucciones para recuperar tu contraseña"
+   *       400:
+   *         description: Error en la solicitud
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ValidationError'
    *       404:
    *         description: Usuario no encontrado
    *         content:
@@ -281,8 +287,10 @@ export default class AuthController {
    *   post:
    *     tags: [Autenticación]
    *     summary: Actualizar contraseña
-   *     description: Actualiza la contraseña del usuario usando el token de recuperación
+   *     description: Actualiza la contraseña del usuario usando el token de recuperación. El token debe ser válido y no haber expirado.
    *     operationId: updatePassword
+   *     security:
+   *       - bearerAuth: []
    *     requestBody:
    *       required: true
    *       content:
@@ -290,21 +298,20 @@ export default class AuthController {
    *           schema:
    *             type: object
    *             required:
-   *               - token
    *               - newPassword
    *               - confirmPassword
    *             properties:
-   *               token:
-   *                 type: string
-   *                 description: Token de recuperación de contraseña
    *               newPassword:
    *                 type: string
    *                 format: password
-   *                 description: Nueva contraseña
+   *                 minLength: 8
+   *                 description: Nueva contraseña (mínimo 8 caracteres)
+   *                 example: "NuevaContraseña123!"
    *               confirmPassword:
    *                 type: string
    *                 format: password
    *                 description: Confirmación de la nueva contraseña
+   *                 example: "NuevaContraseña123!"
    *     responses:
    *       200:
    *         description: Contraseña actualizada exitosamente
@@ -321,9 +328,21 @@ export default class AuthController {
    *         content:
    *           application/json:
    *             schema:
-   *               $ref: '#/components/schemas/Error'
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - type: object
+   *                   properties:
+   *                     mensaje:
+   *                       type: string
+   *                       example: "Las contraseñas no coinciden"
    *       401:
    *         description: Token inválido o expirado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       500:
+   *         description: Error interno del servidor
    *         content:
    *           application/json:
    *             schema:
