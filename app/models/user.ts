@@ -51,7 +51,6 @@ export default class User extends compose(BaseModel, authFinder) {
   declare person: BelongsTo<typeof Person>
 
   static accessTokens = DbAccessTokensProvider.forModel(User, {
-    expiresIn: '24h',
     prefix: 'oat_',
     table: 'auth_access_tokens',
     type: 'auth_token',

@@ -4,6 +4,10 @@ import { GetCurrentUserController } from '../../src/features/authentication/infr
 import { ILoginAuthenticationDTO } from '../../src/features/authentication/application/login-authentication/login-authentication.dto.js'
 import { IAuthUser } from '../../src/features/authentication/domain/types/user.interface.js'
 import { LogoutController } from '../../src/features/authentication/infrastructure/controllers/logout/logout.controller.js'
+import { PasswordRecoveryController } from '../../src/features/authentication/infrastructure/controllers/password-recovery/password-recovery.controller.js'
+import { UpdatePasswordController } from '../../src/features/authentication/infrastructure/controllers/update-password/update-password.controller.js'
+import { PasswordRecoveryRepository } from '../../src/features/authentication/infrastructure/repositories/password-recovery/password-recovery.repository.js'
+import { EmailService } from '../../src/features/authentication/infrastructure/services/email.service.js'
 
 /**
  * @swagger
@@ -15,11 +19,18 @@ export default class AuthController {
   private loginController: LoginController
   private logoutController: LogoutController
   private getCurrentUserController: GetCurrentUserController
+  private passwordRecoveryController: PasswordRecoveryController
+  private updatePasswordController: UpdatePasswordController
 
   constructor() {
+    const userRepository = new PasswordRecoveryRepository()
+    const emailService = new EmailService()
+
     this.loginController = new LoginController()
     this.logoutController = new LogoutController()
     this.getCurrentUserController = new GetCurrentUserController()
+    this.passwordRecoveryController = new PasswordRecoveryController(userRepository, emailService)
+    this.updatePasswordController = new UpdatePasswordController(userRepository)
   }
 
   /**
@@ -200,6 +211,137 @@ export default class AuthController {
         mensaje:
           error instanceof Error ? error.message : 'Error al obtener información del usuario',
         codigo: 'AUTH_003'
+      })
+    }
+  }
+
+  /**
+   * @swagger
+   * /api/v1/auth/pass-recovery:
+   *   post:
+   *     tags: [Autenticación]
+   *     summary: Solicitar recuperación de contraseña
+   *     description: Envía un correo electrónico con un enlace para restablecer la contraseña
+   *     operationId: requestPasswordRecovery
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - email
+   *             properties:
+   *               email:
+   *                 type: string
+   *                 format: email
+   *                 example: usuario@flux.com
+   *                 description: Correo electrónico del usuario
+   *     responses:
+   *       200:
+   *         description: Correo de recuperación enviado exitosamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                   example: "Se ha enviado un correo con las instrucciones para recuperar tu contraseña"
+   *       404:
+   *         description: Usuario no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       500:
+   *         description: Error interno del servidor
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
+  async requestPasswordRecovery({ request, response }: HttpContext) {
+    try {
+      const result = await this.passwordRecoveryController.requestPasswordRecovery({
+        email: request.input('email')
+      })
+      return response.status(200).json(result)
+    } catch (error) {
+      return response.status(404).json({
+        mensaje: error instanceof Error ? error.message : 'Error al procesar la solicitud',
+        codigo: 'AUTH_004'
+      })
+    }
+  }
+
+  /**
+   * @swagger
+   * /api/v1/auth/update-password:
+   *   post:
+   *     tags: [Autenticación]
+   *     summary: Actualizar contraseña
+   *     description: Actualiza la contraseña del usuario usando el token de recuperación
+   *     operationId: updatePassword
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - token
+   *               - newPassword
+   *               - confirmPassword
+   *             properties:
+   *               token:
+   *                 type: string
+   *                 description: Token de recuperación de contraseña
+   *               newPassword:
+   *                 type: string
+   *                 format: password
+   *                 description: Nueva contraseña
+   *               confirmPassword:
+   *                 type: string
+   *                 format: password
+   *                 description: Confirmación de la nueva contraseña
+   *     responses:
+   *       200:
+   *         description: Contraseña actualizada exitosamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                   example: "Contraseña actualizada exitosamente"
+   *       400:
+   *         description: Error en la solicitud
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       401:
+   *         description: Token inválido o expirado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
+  async updatePassword(httpContext: HttpContext) {
+    try {
+      const tokenuser = await httpContext.auth.use('api').authenticate()
+      const result = await this.updatePasswordController.updatePassword({
+        tokenId: tokenuser?.id || 0,
+        newPassword: httpContext.request.input('newPassword'),
+        confirmPassword: httpContext.request.input('confirmPassword')
+      })
+      return httpContext.response.status(200).json(result)
+    } catch (error) {
+      return httpContext.response.status(401).json({
+        mensaje: error instanceof Error ? error.message : 'Error al actualizar la contraseña',
+        codigo: 'AUTH_005'
       })
     }
   }

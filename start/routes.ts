@@ -22,6 +22,15 @@ router.get('api/v1/auth/me', [authController, 'getCurrentUser']).use(middleware.
 router.delete('api/v1/auth/logout', [authController, 'logout']).use(middleware.auth())
 router.post('api/v1/auth/login', [authController, 'login'])
 
+// Rutas de recuperación de contraseña
+router.post('api/v1/auth/pass-recovery', [authController, 'requestPasswordRecovery'])
+router
+  .post('api/v1/auth/update-password', [authController, 'updatePassword'])
+  .use(middleware.auth())
+router.get('reset-password', async ({ response }) => {
+  return response.download('start/views/reset-password.edge')
+})
+
 router.get('/', async (): Promise<{ hola: string }> => {
   return {
     hola: 'supernova'
