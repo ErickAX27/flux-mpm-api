@@ -80,7 +80,7 @@ const options = {
       }
     ]
   },
-  apis: ['./app/controllers/*.ts']
+  apis: ['./app/controllers/*.ts', 'src/features/**/*.ts', './config/swagger.ts']
 }
 
 const swaggerSpec = swaggerJsdoc(options)

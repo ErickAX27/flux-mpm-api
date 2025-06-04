@@ -1,0 +1,131 @@
+import { HttpContext } from '@adonisjs/core/http'
+import { UpdateProjectUseCase } from '../../application/update-project/update-project.use-case.js'
+import { ProjectRepository } from '../repositories/update-project.repository.js'
+
+/**
+ * Controlador para la actualización de proyectos
+ * Maneja las solicitudes HTTP relacionadas con la actualización de proyectos
+ */
+export default class UpdateProjectController {
+  private readonly projectRepository: ProjectRepository
+  private readonly updateProjectUseCase: UpdateProjectUseCase
+
+  /**
+   * Constructor del controlador
+   * Inicializa el repositorio y el caso de uso
+   */
+  constructor() {
+    this.projectRepository = new ProjectRepository()
+    this.updateProjectUseCase = new UpdateProjectUseCase(this.projectRepository)
+  }
+
+  /**
+   * Maneja la solicitud de actualización de un proyecto
+   * @param {HttpContext} root0 - Contexto HTTP
+   * @param {HttpContext['params']} root0.params - Parámetros de la ruta
+   * @param {HttpContext['request']} root0.request - Objeto de solicitud HTTP
+   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @returns {Promise<void>} Respuesta HTTP con el proyecto actualizado o error
+   * @swagger
+   * /api/v1/projects/{id}:
+   *   put:
+   *     tags:
+   *       - Projects
+   *     summary: Actualizar un proyecto
+   *     description: Actualiza los datos de un proyecto existente. Todos los campos son opcionales.
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: number
+   *         description: ID del proyecto a actualizar
+   *         example: 1
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *                 description: Nuevo nombre del proyecto
+   *                 example: "Proyecto Actualizado"
+   *               photo:
+   *                 type: string
+   *                 description: Nueva URL de la foto del proyecto
+   *                 example: "https://ejemplo.com/nueva-foto.jpg"
+   *               description:
+   *                 type: string
+   *                 description: Nueva descripción del proyecto
+   *                 example: "Descripción actualizada del proyecto"
+   *               status:
+   *                 type: string
+   *                 description: Nuevo estado del proyecto
+   *                 enum: [analysis, active, pause, finished, cancelled]
+   *                 example: "active"
+   *               personId:
+   *                 type: number
+   *                 description: Nuevo ID de la persona asignada
+   *                 example: 2
+   *     responses:
+   *       200:
+   *         description: Proyecto actualizado exitosamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 id:
+   *                   type: number
+   *                   example: 1
+   *                 name:
+   *                   type: string
+   *                   example: "Proyecto Actualizado"
+   *                 photo:
+   *                   type: string
+   *                   example: "https://ejemplo.com/nueva-foto.jpg"
+   *                 description:
+   *                   type: string
+   *                   example: "Descripción actualizada del proyecto"
+   *                 status:
+   *                   type: string
+   *                   example: "active"
+   *                 personId:
+   *                   type: number
+   *                   example: 2
+   *                 updatedAt:
+   *                   type: string
+   *                   format: date-time
+   *                   example: "2024-03-20T11:00:00Z"
+   *       400:
+   *         description: Error en la solicitud
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       401:
+   *         description: No autorizado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       404:
+   *         description: Proyecto no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
+  async handle({ params, request, response }: HttpContext): Promise<void> {
+    try {
+      const project = await this.updateProjectUseCase.execute(params.id, request.body())
+      response.ok(project)
+    } catch (error) {
+      response.badRequest({ error: error.message })
+    }
+  }
+}

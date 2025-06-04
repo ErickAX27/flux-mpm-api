@@ -1,0 +1,17 @@
+import { DateTime } from 'luxon'
+
+export interface Project {
+  id?: number
+  name: string
+  photo?: string | null
+  description?: string | null
+  status: 'analysis' | 'active' | 'pause' | 'finished' | 'cancelled'
+  personId: number
+  createdAt?: DateTime
+  updatedAt?: DateTime
+  deletedAt?: DateTime | null
+}
+
+export interface ProjectFilters {
+  status?: 'analysis' | 'active' | 'pause' | 'finished' | 'cancelled'
+}

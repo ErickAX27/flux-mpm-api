@@ -9,6 +9,18 @@
 import router from '@adonisjs/core/services/router'
 const authController = (): Promise<typeof import('../app/controllers/auth_controller.js')> =>
   import('../app/controllers/auth_controller.js')
+const createProjectController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/create-project.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/create-project.controller.js')
+const readProjectController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/read-project.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/read-project.controller.js')
+const updateProjectController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/update-project.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/update-project.controller.js')
+const deleteProjectController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/delete-project.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/delete-project.controller.js')
 import { middleware } from './kernel.js'
 import { swaggerSpec } from '../config/swagger.js'
 
@@ -30,6 +42,18 @@ router
 router.get('reset-password', async ({ response }) => {
   return response.download('start/views/reset-password.edge')
 })
+
+// Rutas de proyectos
+router
+  .group(() => {
+    router.get('/', [readProjectController, 'index'])
+    router.get('/:id', [readProjectController, 'show'])
+    router.post('/', [createProjectController, 'handle'])
+    router.put('/:id', [updateProjectController, 'handle'])
+    router.delete('/:id', [deleteProjectController, 'handle'])
+  })
+  .prefix('api/v1/projects')
+  .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {

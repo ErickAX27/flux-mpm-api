@@ -1,5 +1,7 @@
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
+import Project from './project.js'
 
 export default class Person extends BaseModel {
   @column({ isPrimary: true })
@@ -28,6 +30,9 @@ export default class Person extends BaseModel {
 
   @column.date()
   declare birthDate: DateTime
+
+  @hasMany(() => Project)
+  declare projects: HasMany<typeof Project>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

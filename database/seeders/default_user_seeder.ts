@@ -1,18 +1,29 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import User from '../../app/models/user.js'
 import Person from '../../app/models/person.js'
+import Role from '../../app/models/role.js'
 import { DateTime } from 'luxon'
 
 /**
  * Seeder para crear usuarios por defecto en el sistema
- * Crea un usuario administrador y un usuario normal con sus respectivos datos personales
+ * Crea roles, un usuario administrador y un usuario normal con sus respectivos datos personales
  */
 export default class extends BaseSeeder {
   /**
    * Ejecuta el seeder para crear usuarios por defecto
-   * Crea un usuario administrador y un usuario normal con sus respectivos datos personales
    */
   async run(): Promise<void> {
+    // Crear roles por defecto
+    const adminRole = await Role.create({
+      name: 'Super Administrador',
+      slug: 'super-admin'
+    })
+
+    const userRole = await Role.create({
+      name: 'Usuario',
+      slug: 'user'
+    })
+
     // Crear la información de la persona administradora
     const adminPerson = await Person.create({
       firstName: 'Erick',
@@ -31,7 +42,7 @@ export default class extends BaseSeeder {
       password: '12345678',
       photo: null,
       active: 1,
-      roleId: 1, // ID del rol Super Administrador
+      roleId: adminRole.id,
       personId: adminPerson.id
     })
 
@@ -53,7 +64,7 @@ export default class extends BaseSeeder {
       password: 'Usuario123!',
       photo: null,
       active: 1,
-      roleId: 3, // ID del rol Usuario
+      roleId: userRole.id,
       personId: normalPerson.id
     })
   }
