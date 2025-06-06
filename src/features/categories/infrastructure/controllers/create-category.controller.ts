@@ -73,9 +73,6 @@ export default class CreateCategoryController {
    *                 categoryValue:
    *                   type: string
    *                   example: "DEV"
-   *                 code:
-   *                   type: string
-   *                   example: "CAT001"
    *                 createdAt:
    *                   type: string
    *                   format: date-time
@@ -107,8 +104,7 @@ export default class CreateCategoryController {
     try {
       const category: Category = {
         categoryName: httpContext.request.input('categoryName'),
-        categoryValue: httpContext.request.input('categoryValue'),
-        code: httpContext.request.input('code')
+        categoryValue: httpContext.request.input('categoryValue')
       }
       const newCategory = await this.createCategoryUseCase.execute(category)
       httpContext.response.created(newCategory)

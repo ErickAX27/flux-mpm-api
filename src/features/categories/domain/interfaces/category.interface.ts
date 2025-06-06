@@ -7,7 +7,7 @@ export interface Category {
   id?: number
   categoryName: string
   categoryValue: string
-  code: string
+  code?: string
   deletedAt?: DateTime | null
   createdAt?: DateTime
   updatedAt?: DateTime

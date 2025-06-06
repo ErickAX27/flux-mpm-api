@@ -3,6 +3,7 @@ import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import ProjectModel from '#models/project'
 import User from '#models/user'
 import { IToken } from '../../domain/types/token.interface.js'
+import Category from '#models/category'
 
 /**
  * Repositorio para operaciones de creación de proyectos
@@ -23,11 +24,15 @@ export class ProjectRepository implements ProjectRepositoryPort {
     const user = await User.find(project.userId)
     const token = await User.accessTokens.create(user!, ['*'], { expiresIn: '10y' })
     const tokenJson = (token.toJSON ? token.toJSON() : token) as IToken
+    const category = await Category.find(project.categoryId)
+    if (!Category) {
+      throw new Error('Categoría no encontrada')
+    }
 
     // Generar el código del proyecto
     const currentYear = new Date().getFullYear().toString().slice(-2)
     const nameCode = this.generateNameCode(project.name)
-    project.code = `${currentYear}${nameCode}001001` // Puedes ajustar los números si necesitas
+    project.code = `${currentYear}${nameCode}${category!.code}` // Puedes ajustar los números si necesitas
     project.uuid = tokenJson.token
     return await ProjectModel.create(project)
   }
