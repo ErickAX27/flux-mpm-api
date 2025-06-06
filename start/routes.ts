@@ -24,6 +24,19 @@ const deleteProjectController = (): Promise<
 import { middleware } from './kernel.js'
 import { swaggerSpec } from '../config/swagger.js'
 
+const createCategoryController = (): Promise<
+  typeof import('../src/features/categories/infrastructure/controllers/create-category.controller.js')
+> => import('../src/features/categories/infrastructure/controllers/create-category.controller.js')
+const readCategoryController = (): Promise<
+  typeof import('../src/features/categories/infrastructure/controllers/read-category.controller.js')
+> => import('../src/features/categories/infrastructure/controllers/read-category.controller.js')
+const updateCategoryController = (): Promise<
+  typeof import('../src/features/categories/infrastructure/controllers/update-category.controller.js')
+> => import('../src/features/categories/infrastructure/controllers/update-category.controller.js')
+const deleteCategoryController = (): Promise<
+  typeof import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
+> => import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -53,6 +66,18 @@ router
     router.delete('/:id', [deleteProjectController, 'handle'])
   })
   .prefix('api/v1/projects')
+  .use(middleware.auth())
+
+// Rutas de categorías
+router
+  .group(() => {
+    router.get('/', [readCategoryController, 'index'])
+    router.get('/:id', [readCategoryController, 'show'])
+    router.post('/', [createCategoryController, 'handle'])
+    router.put('/:id', [updateCategoryController, 'handle'])
+    router.delete('/:id', [deleteCategoryController, 'handle'])
+  })
+  .prefix('api/v1/categories')
   .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {

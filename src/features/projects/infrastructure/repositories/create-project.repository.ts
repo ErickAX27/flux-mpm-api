@@ -29,7 +29,6 @@ export class ProjectRepository implements ProjectRepositoryPort {
     const nameCode = this.generateNameCode(project.name)
     project.code = `${currentYear}${nameCode}001001` // Puedes ajustar los números si necesitas
     project.uuid = tokenJson.token
-
     return await ProjectModel.create(project)
   }
 

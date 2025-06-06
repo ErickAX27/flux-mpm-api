@@ -88,6 +88,7 @@ const options = {
     './app/controllers/*.ts',
     './src/features/projects/infrastructure/controllers/*.ts',
     './src/features/authentication/infrastructure/controllers/*.ts',
+    './src/features/categories/infrastructure/controllers/*.ts',
     './config/swagger.ts'
   ]
 }

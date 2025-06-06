@@ -13,6 +13,7 @@ export interface Project {
   code?: string
   uuid?: string
   userId: number
+  categoryId: number
 }
 
 export interface ProjectFilters {

@@ -3,6 +3,7 @@ import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Person from './person.js'
 import User from './user.js'
+import Category from './category.js'
 
 export default class Project extends BaseModel {
   @column({ isPrimary: true })
@@ -22,6 +23,12 @@ export default class Project extends BaseModel {
 
   @column()
   declare personId: number
+
+  @column()
+  declare categoryId: number
+
+  @belongsTo(() => Category)
+  declare category: BelongsTo<typeof Category>
 
   @belongsTo(() => Person)
   declare person: BelongsTo<typeof Person>

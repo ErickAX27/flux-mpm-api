@@ -135,7 +135,8 @@ export default class CreateProjectController {
         description: httpContext.request.input('description') || null,
         status: httpContext.request.input('status'),
         personId: httpContext.request.input('personId'),
-        userId: user!.id
+        userId: user!.id,
+        categoryId: httpContext.request.input('categoryId') || null
       }
       const project = await this.createProjectUseCase.execute(projecto)
       httpContext.response.created(project)
