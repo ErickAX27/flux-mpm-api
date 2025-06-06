@@ -21,10 +21,7 @@ export default class UpdateProjectController {
 
   /**
    * Maneja la solicitud de actualización de un proyecto
-   * @param {HttpContext} root0 - Contexto HTTP
-   * @param {HttpContext['params']} root0.params - Parámetros de la ruta
-   * @param {HttpContext['request']} root0.request - Objeto de solicitud HTTP
-   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con el proyecto actualizado o error
    * @swagger
    * /api/v1/projects/{id}:
@@ -32,7 +29,7 @@ export default class UpdateProjectController {
    *     tags:
    *       - Projects
    *     summary: Actualizar un proyecto
-   *     description: Actualiza los datos de un proyecto existente. Todos los campos son opcionales.
+   *     description: Actualiza los datos de un proyecto existente. Todos los campos son opcionales excepto el ID del proyecto.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -85,6 +82,14 @@ export default class UpdateProjectController {
    *                 name:
    *                   type: string
    *                   example: "Proyecto Actualizado"
+   *                 code:
+   *                   type: string
+   *                   description: Código único del proyecto
+   *                   example: "24PDW001001"
+   *                 uuid:
+   *                   type: string
+   *                   description: Token único del proyecto
+   *                   example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
    *                 photo:
    *                   type: string
    *                   example: "https://ejemplo.com/nueva-foto.jpg"
@@ -97,6 +102,14 @@ export default class UpdateProjectController {
    *                 personId:
    *                   type: number
    *                   example: 2
+   *                 userId:
+   *                   type: number
+   *                   description: ID del usuario que creó el proyecto
+   *                   example: 1
+   *                 createdAt:
+   *                   type: string
+   *                   format: date-time
+   *                   example: "2024-03-20T10:00:00Z"
    *                 updatedAt:
    *                   type: string
    *                   format: date-time
@@ -119,13 +132,22 @@ export default class UpdateProjectController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Error'
+   *       409:
+   *         description: Conflicto - Ya existe un proyecto con el mismo nombre
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
    */
-  async handle({ params, request, response }: HttpContext): Promise<void> {
+  async handle(httpContext: HttpContext): Promise<void> {
     try {
-      const project = await this.updateProjectUseCase.execute(params.id, request.body())
-      response.ok(project)
+      const project = await this.updateProjectUseCase.execute(
+        httpContext.params.id,
+        httpContext.request.body()
+      )
+      httpContext.response.ok(project)
     } catch (error) {
-      response.badRequest({ error: error.message })
+      httpContext.response.badRequest({ error: error.message })
     }
   }
 }

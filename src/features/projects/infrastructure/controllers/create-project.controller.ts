@@ -22,9 +22,7 @@ export default class CreateProjectController {
 
   /**
    * Maneja la solicitud de creación de un proyecto
-   * @param {HttpContext} root0 - Contexto HTTP
-   * @param {HttpContext['request']} root0.request - Objeto de solicitud HTTP
-   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con el proyecto creado o error
    * @swagger
    * /api/v1/projects:
@@ -32,7 +30,7 @@ export default class CreateProjectController {
    *     tags:
    *       - Projects
    *     summary: Crear un nuevo proyecto
-   *     description: Crea un nuevo proyecto en el sistema. Requiere autenticación.
+   *     description: Crea un nuevo proyecto en el sistema. Requiere autenticación y genera un código único para el proyecto.
    *     security:
    *       - bearerAuth: []
    *     requestBody:
@@ -81,11 +79,29 @@ export default class CreateProjectController {
    *                 name:
    *                   type: string
    *                   example: "Proyecto de Desarrollo Web"
+   *                 code:
+   *                   type: string
+   *                   description: Código único generado para el proyecto
+   *                   example: "24PDW001001"
+   *                 uuid:
+   *                   type: string
+   *                   description: Token único del proyecto
+   *                   example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   *                 photo:
+   *                   type: string
+   *                   example: "https://ejemplo.com/foto.jpg"
+   *                 description:
+   *                   type: string
+   *                   example: "Proyecto para desarrollar una aplicación web moderna"
    *                 status:
    *                   type: string
    *                   example: "active"
    *                 personId:
    *                   type: number
+   *                   example: 1
+   *                 userId:
+   *                   type: number
+   *                   description: ID del usuario que creó el proyecto
    *                   example: 1
    *                 createdAt:
    *                   type: string
@@ -103,20 +119,28 @@ export default class CreateProjectController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Error'
+   *       409:
+   *         description: Conflicto - Ya existe un proyecto con el mismo nombre
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
    */
-  async handle({ request, response }: HttpContext): Promise<void> {
+  async handle(httpContext: HttpContext): Promise<void> {
     try {
+      const user = await httpContext.auth.use('api').authenticate()
       const projecto: Project = {
-        name: request.input('name'),
-        photo: request.input('photo') || null,
-        description: request.input('description') || null,
-        status: request.input('status'),
-        personId: request.input('personId')
+        name: httpContext.request.input('name'),
+        photo: httpContext.request.input('photo') || null,
+        description: httpContext.request.input('description') || null,
+        status: httpContext.request.input('status'),
+        personId: httpContext.request.input('personId'),
+        userId: user!.id
       }
       const project = await this.createProjectUseCase.execute(projecto)
-      response.created(project)
+      httpContext.response.created(project)
     } catch (error) {
-      response.badRequest({ error: error.message })
+      httpContext.response.badRequest({ error: error.message })
     }
   }
 }

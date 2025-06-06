@@ -21,9 +21,7 @@ export default class ReadProjectController {
 
   /**
    * Maneja la solicitud para obtener todos los proyectos
-   * @param {HttpContext} root0 - Contexto HTTP
-   * @param {HttpContext['request']} root0.request - Objeto de solicitud HTTP
-   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con la lista de proyectos o error
    * @swagger
    * /api/v1/projects:
@@ -31,7 +29,7 @@ export default class ReadProjectController {
    *     tags:
    *       - Projects
    *     summary: Obtener todos los proyectos
-   *     description: Retorna una lista de todos los proyectos. Permite filtrar por estado.
+   *     description: Retorna una lista de todos los proyectos. Permite filtrar por estado y otros parámetros.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -42,6 +40,18 @@ export default class ReadProjectController {
    *           enum: [analysis, active, pause, finished, cancelled]
    *         description: Filtrar proyectos por estado
    *         example: "active"
+   *       - in: query
+   *         name: personId
+   *         schema:
+   *           type: number
+   *         description: Filtrar proyectos por ID de persona asignada
+   *         example: 1
+   *       - in: query
+   *         name: userId
+   *         schema:
+   *           type: number
+   *         description: Filtrar proyectos por ID del usuario creador
+   *         example: 1
    *     responses:
    *       200:
    *         description: Lista de proyectos obtenida exitosamente
@@ -58,38 +68,64 @@ export default class ReadProjectController {
    *                   name:
    *                     type: string
    *                     example: "Proyecto de Desarrollo Web"
+   *                   code:
+   *                     type: string
+   *                     description: Código único del proyecto
+   *                     example: "24PDW001001"
+   *                   uuid:
+   *                     type: string
+   *                     description: Token único del proyecto
+   *                     example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+   *                   photo:
+   *                     type: string
+   *                     example: "https://ejemplo.com/foto.jpg"
+   *                   description:
+   *                     type: string
+   *                     example: "Proyecto para desarrollar una aplicación web moderna"
    *                   status:
    *                     type: string
    *                     example: "active"
    *                   personId:
    *                     type: number
    *                     example: 1
+   *                   userId:
+   *                     type: number
+   *                     description: ID del usuario que creó el proyecto
+   *                     example: 1
    *                   createdAt:
    *                     type: string
    *                     format: date-time
    *                     example: "2024-03-20T10:00:00Z"
+   *                   updatedAt:
+   *                     type: string
+   *                     format: date-time
+   *                     example: "2024-03-20T11:00:00Z"
    *       401:
    *         description: No autorizado
    *         content:
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Error'
+   *       500:
+   *         description: Error interno del servidor
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
    */
-  async index({ request, response }: HttpContext): Promise<void> {
+  async index(httpContext: HttpContext): Promise<void> {
     try {
-      const filters = request.qs()
+      const filters = httpContext.request.qs()
       const projects = await this.readProjectUseCase.findAll(filters)
-      response.ok(projects)
+      httpContext.response.ok(projects)
     } catch (error) {
-      response.badRequest({ error: error.message })
+      httpContext.response.badRequest({ error: error.message })
     }
   }
 
   /**
    * Maneja la solicitud para obtener un proyecto por ID
-   * @param {HttpContext} root0 - Contexto HTTP
-   * @param {HttpContext['params']} root0.params - Parámetros de la ruta
-   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con el proyecto encontrado o error
    * @swagger
    * /api/v1/projects/{id}:
@@ -122,6 +158,14 @@ export default class ReadProjectController {
    *                 name:
    *                   type: string
    *                   example: "Proyecto de Desarrollo Web"
+   *                 code:
+   *                   type: string
+   *                   description: Código único del proyecto
+   *                   example: "24PDW001001"
+   *                 uuid:
+   *                   type: string
+   *                   description: Token único del proyecto
+   *                   example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
    *                 photo:
    *                   type: string
    *                   example: "https://ejemplo.com/foto.jpg"
@@ -134,10 +178,18 @@ export default class ReadProjectController {
    *                 personId:
    *                   type: number
    *                   example: 1
+   *                 userId:
+   *                   type: number
+   *                   description: ID del usuario que creó el proyecto
+   *                   example: 1
    *                 createdAt:
    *                   type: string
    *                   format: date-time
    *                   example: "2024-03-20T10:00:00Z"
+   *                 updatedAt:
+   *                   type: string
+   *                   format: date-time
+   *                   example: "2024-03-20T11:00:00Z"
    *       404:
    *         description: Proyecto no encontrado
    *         content:
@@ -151,16 +203,16 @@ export default class ReadProjectController {
    *             schema:
    *               $ref: '#/components/schemas/Error'
    */
-  async show({ params, response }: HttpContext): Promise<void> {
+  async show(httpContext: HttpContext): Promise<void> {
     try {
-      const project = await this.readProjectUseCase.findById(params.id)
+      const project = await this.readProjectUseCase.findById(httpContext.params.id)
       if (!project) {
-        response.notFound({ error: 'Proyecto no encontrado' })
+        httpContext.response.notFound({ error: 'Proyecto no encontrado' })
         return
       }
-      response.ok(project)
+      httpContext.response.ok(project)
     } catch (error) {
-      response.badRequest({ error: error.message })
+      httpContext.response.badRequest({ error: error.message })
     }
   }
 }

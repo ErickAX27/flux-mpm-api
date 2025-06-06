@@ -77,10 +77,19 @@ const options = {
       {
         name: 'Autenticación',
         description: 'Endpoints para la gestión de autenticación y autorización'
+      },
+      {
+        name: 'Projects',
+        description: 'Endpoints para la gestión de proyectos'
       }
     ]
   },
-  apis: ['./app/controllers/*.ts', 'src/features/**/*.ts', './config/swagger.ts']
+  apis: [
+    './app/controllers/*.ts',
+    './src/features/projects/infrastructure/controllers/*.ts',
+    './src/features/authentication/infrastructure/controllers/*.ts',
+    './config/swagger.ts'
+  ]
 }
 
 const swaggerSpec = swaggerJsdoc(options)

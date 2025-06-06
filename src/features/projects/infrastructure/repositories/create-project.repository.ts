@@ -1,6 +1,8 @@
 import { Project } from '../../domain/interfaces/project.interface.js'
 import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import ProjectModel from '#models/project'
+import User from '#models/user'
+import { IToken } from '../../domain/types/token.interface.js'
 
 /**
  * Repositorio para operaciones de creación de proyectos
@@ -18,7 +20,37 @@ export class ProjectRepository implements ProjectRepositoryPort {
     if (existingProject) {
       throw new Error('Ya existe un proyecto con este nombre')
     }
+    const user = await User.find(project.userId)
+    const token = await User.accessTokens.create(user!, ['*'], { expiresIn: '10y' })
+    const tokenJson = (token.toJSON ? token.toJSON() : token) as IToken
+
+    // Generar el código del proyecto
+    const currentYear = new Date().getFullYear().toString().slice(-2)
+    const nameCode = this.generateNameCode(project.name)
+    project.code = `${currentYear}${nameCode}001001` // Puedes ajustar los números si necesitas
+    project.uuid = tokenJson.token
+
     return await ProjectModel.create(project)
+  }
+
+  /**
+   * Genera un código único para el proyecto basado en su nombre
+   * @param {string} projectName - Nombre del proyecto para generar el código
+   * @returns {string} Código generado para el proyecto
+   */
+  private generateNameCode(projectName: string): string {
+    // Dividir el nombre en palabras y filtrar palabras vacías
+    const words = projectName.split(' ').filter((word) => word.length > 0)
+    let code = ''
+
+    // Tomar la primera letra de cada palabra (en mayúscula)
+    for (const word of words) {
+      code += word[0].toUpperCase()
+      // Limitar a 10 caracteres máximo
+      if (code.length >= 10) break
+    }
+
+    return code
   }
 
   /**

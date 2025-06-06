@@ -21,9 +21,7 @@ export default class DeleteProjectController {
 
   /**
    * Maneja la solicitud de eliminación de un proyecto
-   * @param {HttpContext} root0 - Contexto HTTP
-   * @param {HttpContext['params']} root0.params - Parámetros de la ruta
-   * @param {HttpContext['response']} root0.response - Objeto de respuesta HTTP
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP sin contenido (204) o error (400)
    * @swagger
    * /api/v1/projects/{id}:
@@ -31,7 +29,7 @@ export default class DeleteProjectController {
    *     tags:
    *       - Projects
    *     summary: Eliminar un proyecto (soft delete)
-   *     description: Realiza una eliminación lógica (soft delete) de un proyecto. El proyecto no se elimina físicamente de la base de datos.
+   *     description: Realiza una eliminación lógica (soft delete) de un proyecto. El proyecto no se elimina físicamente de la base de datos, solo se marca como eliminado.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -63,13 +61,19 @@ export default class DeleteProjectController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Error'
+   *       403:
+   *         description: No tiene permisos para eliminar este proyecto
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
    */
-  async handle({ params, response }: HttpContext): Promise<void> {
+  async handle(httpContext: HttpContext): Promise<void> {
     try {
-      await this.deleteProjectUseCase.execute(params.id)
-      response.noContent()
+      await this.deleteProjectUseCase.execute(httpContext.params.id)
+      httpContext.response.noContent()
     } catch (error) {
-      response.badRequest({ error: error.message })
+      httpContext.response.badRequest({ error: error.message })
     }
   }
 }

@@ -10,6 +10,9 @@ export interface Project {
   createdAt?: DateTime
   updatedAt?: DateTime
   deletedAt?: DateTime | null
+  code?: string
+  uuid?: string
+  userId: number
 }
 
 export interface ProjectFilters {

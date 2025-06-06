@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Person from './person.js'
+import User from './user.js'
 
 export default class Project extends BaseModel {
   @column({ isPrimary: true })
@@ -24,6 +25,18 @@ export default class Project extends BaseModel {
 
   @belongsTo(() => Person)
   declare person: BelongsTo<typeof Person>
+
+  @belongsTo(() => User)
+  declare user: BelongsTo<typeof User>
+
+  @column()
+  declare code: string
+
+  @column()
+  declare uuid: string
+
+  @column()
+  declare userId: number
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
