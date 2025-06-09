@@ -19,7 +19,7 @@ export class CreateObjectiveUseCase {
    */
   async execute(objectiveData: CreateObjectiveDto): Promise<Objective> {
     // Validar que la fecha de inicio sea anterior a la fecha de fin
-    if (objectiveData.startDate > objectiveData.endDate) {
+    if (objectiveData.endDate && objectiveData.startDate > objectiveData.endDate) {
       throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
     }
 
@@ -29,7 +29,7 @@ export class CreateObjectiveUseCase {
     }
 
     // Validar que la fecha de fin no sea en el pasado
-    if (objectiveData.endDate < DateTime.now()) {
+    if (objectiveData.endDate && objectiveData.endDate < DateTime.now()) {
       throw new Error('La fecha de fin no puede ser en el pasado')
     }
 

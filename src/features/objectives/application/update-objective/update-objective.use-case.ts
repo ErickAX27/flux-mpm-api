@@ -1,4 +1,4 @@
-import { UpdateObjectivePort } from '../../domain/ports/objective.ports.js'
+import { UpdateObjectivePort, ReadObjectivePort } from '../../domain/ports/objective.ports.js'
 import { UpdateObjectiveDto, Objective } from '../../domain/interfaces/objective.interface.js'
 
 /**
@@ -38,7 +38,7 @@ export class UpdateObjectiveUseCase {
         throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
       }
     } else if (objectiveData.startDate) {
-      if (objectiveData.startDate > objective.endDate) {
+      if (objective.endDate && objectiveData.startDate > objective.endDate) {
         throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
       }
     } else if (objectiveData.endDate) {
