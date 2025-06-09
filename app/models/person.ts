@@ -32,6 +32,9 @@ export default class Person extends BaseModel {
   declare birthDate: DateTime
 
   @hasMany(() => Project)
+  declare Developer: HasMany<typeof Project>
+
+  @hasMany(() => Project)
   declare projects: HasMany<typeof Project>
 
   @column.dateTime({ autoCreate: true })

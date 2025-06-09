@@ -37,6 +37,32 @@ const deleteCategoryController = (): Promise<
   typeof import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
 > => import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
 
+const createDeveloperController = (): Promise<
+  typeof import('../src/features/developers/infrastructure/controllers/create-developer.controller.js')
+> => import('../src/features/developers/infrastructure/controllers/create-developer.controller.js')
+const readDeveloperController = (): Promise<
+  typeof import('../src/features/developers/infrastructure/controllers/read-developer.controller.js')
+> => import('../src/features/developers/infrastructure/controllers/read-developer.controller.js')
+const updateDeveloperController = (): Promise<
+  typeof import('../src/features/developers/infrastructure/controllers/update-developer.controller.js')
+> => import('../src/features/developers/infrastructure/controllers/update-developer.controller.js')
+const deleteDeveloperController = (): Promise<
+  typeof import('../src/features/developers/infrastructure/controllers/delete-developer.controller.js')
+> => import('../src/features/developers/infrastructure/controllers/delete-developer.controller.js')
+
+const createObjectiveController = (): Promise<
+  typeof import('../src/features/objectives/infrastructure/controllers/create-objective.controller.js')
+> => import('../src/features/objectives/infrastructure/controllers/create-objective.controller.js')
+const readObjectiveController = (): Promise<
+  typeof import('../src/features/objectives/infrastructure/controllers/read-objective.controller.js')
+> => import('../src/features/objectives/infrastructure/controllers/read-objective.controller.js')
+const updateObjectiveController = (): Promise<
+  typeof import('../src/features/objectives/infrastructure/controllers/update-objective.controller.js')
+> => import('../src/features/objectives/infrastructure/controllers/update-objective.controller.js')
+const deleteObjectiveController = (): Promise<
+  typeof import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
+> => import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -78,6 +104,30 @@ router
     router.delete('/:id', [deleteCategoryController, 'handle'])
   })
   .prefix('api/v1/categories')
+  .use(middleware.auth())
+
+// Rutas de desarrolladores
+router
+  .group(() => {
+    router.get('/', [readDeveloperController, 'index'])
+    router.get('/:id', [readDeveloperController, 'show'])
+    router.post('/', [createDeveloperController, 'handle'])
+    router.put('/:id', [updateDeveloperController, 'handle'])
+    router.delete('/:id', [deleteDeveloperController, 'handle'])
+  })
+  .prefix('api/v1/developers')
+  .use(middleware.auth())
+
+// Rutas de objetivos
+router
+  .group(() => {
+    router.get('/', [readObjectiveController, 'index'])
+    router.get('/:id', [readObjectiveController, 'show'])
+    router.post('/', [createObjectiveController, 'handle'])
+    router.put('/:id', [updateObjectiveController, 'handle'])
+    router.delete('/:id', [deleteObjectiveController, 'handle'])
+  })
+  .prefix('api/v1/objectives')
   .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {

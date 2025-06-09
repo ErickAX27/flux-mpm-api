@@ -2,11 +2,12 @@ import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { compose } from '@adonisjs/core/helpers'
 import hash from '@adonisjs/core/services/hash'
-import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
+import { BaseModel, column, belongsTo, hasMany } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Role from './role.js'
 import Person from './person.js'
+import Developer from './developer.js'
 
 const authFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -49,6 +50,9 @@ export default class User extends compose(BaseModel, authFinder) {
 
   @belongsTo(() => Person)
   declare person: BelongsTo<typeof Person>
+
+  @hasMany(() => Developer)
+  declare developers: HasMany<typeof Developer>
 
   static accessTokens = DbAccessTokensProvider.forModel(User, {
     prefix: 'oat_',
