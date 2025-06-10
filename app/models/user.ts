@@ -8,13 +8,14 @@ import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Role from './role.js'
 import Person from './person.js'
 import Developer from './developer.js'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
 const authFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
   passwordColumnName: 'password'
 })
 
-export default class User extends compose(BaseModel, authFinder) {
+export default class User extends compose(BaseModel, authFinder, SoftDeletes) {
   @column({ isPrimary: true })
   declare id: number
 

@@ -1,6 +1,5 @@
 import { DeleteDeveloperPort } from '../../domain/ports/developer.ports.js'
 import DeveloperModel from '#models/developer'
-import { DateTime } from 'luxon'
 
 /**
  * Implementación del repositorio para la eliminación de desarrolladores
@@ -12,11 +11,10 @@ export class DeveloperRepository implements DeleteDeveloperPort {
    * @returns Promise<void>
    */
   async delete(id: number): Promise<void> {
-    const developer = await DeveloperModel.query().where('id', id).whereNull('delete_at').first()
+    const developer = await DeveloperModel.find(id)
     if (!developer) {
-      throw new Error('Desarrollador no encontrado o ya eliminado')
+      throw new Error('Desarrollador no encontrado')
     }
-    developer.deleteAt = DateTime.now()
-    await developer.save()
+    await developer.delete()
   }
 }

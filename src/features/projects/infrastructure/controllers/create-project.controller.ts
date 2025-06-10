@@ -2,6 +2,8 @@ import { HttpContext } from '@adonisjs/core/http'
 import { CreateProjectUseCase } from '../../application/create-project/create-project.use-case.js'
 import { ProjectRepository } from '../repositories/create-project.repository.js'
 import { Project } from '../../domain/interfaces/project.interface.js'
+import { createProjectValidator } from '#validators/project'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la creación de proyectos
@@ -129,19 +131,30 @@ export default class CreateProjectController {
   async handle(httpContext: HttpContext): Promise<void> {
     try {
       const user = await httpContext.auth.use('api').authenticate()
+      const data = httpContext.request.all()
+      const payload = await createProjectValidator.validate(data)
       const projecto: Project = {
-        name: httpContext.request.input('name'),
-        photo: httpContext.request.input('photo') || null,
-        description: httpContext.request.input('description') || null,
-        status: httpContext.request.input('status'),
-        personId: httpContext.request.input('personId'),
+        name: payload.name,
+        photo: payload.photo,
+        description: payload.description,
+        status: payload.status,
+        personId: payload.personId,
         userId: user!.id,
-        categoryId: httpContext.request.input('categoryId') || null
+        categoryId: payload.categoryId
       }
       const project = await this.createProjectUseCase.execute(projecto)
       httpContext.response.created(project)
     } catch (error) {
-      httpContext.response.badRequest({ error: error.message })
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else {
+        httpContext.response.badRequest({ error: error.message })
+      }
     }
   }
 }

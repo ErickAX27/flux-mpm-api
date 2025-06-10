@@ -2,6 +2,8 @@ import { HttpContext } from '@adonisjs/core/http'
 import { CreateDeveloperUseCase } from '../../application/create-developer/create-developer.use-case.js'
 import { DeveloperRepository } from '../repositories/create-developer.repository.js'
 import { Developer } from '../../domain/interfaces/developer.interface.js'
+import { createDeveloperValidator } from '#validators/developer'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la creación de desarrolladores
@@ -108,16 +110,28 @@ export default class CreateDeveloperController {
    */
   async handle(httpContext: HttpContext): Promise<void> {
     try {
+      const data = httpContext.request.all()
+      const payload = await createDeveloperValidator.validate(data)
       const developer: Developer = {
-        personId: httpContext.request.input('personId'),
-        level: httpContext.request.input('level'),
-        asanaId: httpContext.request.input('asanaId'),
-        gitlabId: httpContext.request.input('gitlabId')
+        personId: payload.personId,
+        DevelopmentCategoryId: payload.DevelopmentCategoryId,
+        asanaId: payload.asanaId,
+        gitlabId: payload.gitlabId
       }
+
       const newDeveloper = await this.createDeveloperUseCase.execute(developer)
       httpContext.response.created(newDeveloper)
     } catch (error) {
-      httpContext.response.badRequest({ error: error.message })
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else {
+        httpContext.response.badRequest({ error: error.message })
+      }
     }
   }
 }

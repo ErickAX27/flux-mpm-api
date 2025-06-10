@@ -11,7 +11,7 @@ export class DeveloperRepository implements ReadDeveloperPort {
    * @returns Promise<Developer[]> - Lista de desarrolladores activos
    */
   async findAll(): Promise<Developer[]> {
-    return await DeveloperModel.query().whereNull('delete_at')
+    return await DeveloperModel.all()
   }
 
   /**
@@ -20,6 +20,6 @@ export class DeveloperRepository implements ReadDeveloperPort {
    * @returns Promise<Developer | null> - Desarrollador encontrado o null
    */
   async findById(id: number): Promise<Developer | null> {
-    return await DeveloperModel.query().where('id', id).whereNull('delete_at').first()
+    return await DeveloperModel.find(id)
   }
 }

@@ -1,7 +1,6 @@
 import { Project } from '../../domain/interfaces/project.interface.js'
 import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import ProjectModel from '#models/project'
-import { DateTime } from 'luxon'
 
 /**
  * Repositorio para operaciones de eliminación de proyectos
@@ -15,12 +14,11 @@ export class ProjectRepository implements ProjectRepositoryPort {
    * @returns {Promise<void>}
    */
   async delete(id: number): Promise<void> {
-    const project = await ProjectModel.query().where('id', id).whereNull('deleted_at').first()
+    const project = await ProjectModel.find(id)
     if (!project) {
       throw new Error('Proyecto no encontrado o ya eliminado')
     }
-    project.deletedAt = DateTime.now()
-    await project.save()
+    await project.delete()
   }
 
   /**

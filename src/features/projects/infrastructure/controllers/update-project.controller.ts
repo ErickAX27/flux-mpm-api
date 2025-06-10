@@ -1,6 +1,8 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { UpdateProjectUseCase } from '../../application/update-project/update-project.use-case.js'
 import { ProjectRepository } from '../repositories/update-project.repository.js'
+import { updateProjectValidator } from '#validators/project'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la actualización de proyectos
@@ -141,13 +143,21 @@ export default class UpdateProjectController {
    */
   async handle(httpContext: HttpContext): Promise<void> {
     try {
-      const project = await this.updateProjectUseCase.execute(
-        httpContext.params.id,
-        httpContext.request.body()
-      )
+      const data = httpContext.request.all()
+      const payload = await updateProjectValidator.validate(data)
+      const project = await this.updateProjectUseCase.execute(httpContext.params.id, payload)
       httpContext.response.ok(project)
     } catch (error) {
-      httpContext.response.badRequest({ error: error.message })
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else {
+        httpContext.response.badRequest({ error: error.message })
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 import { CreateDeveloperPort } from '../../domain/ports/developer.ports.js'
 import { Developer } from '../../domain/interfaces/developer.interface.js'
 import DeveloperModel from '#models/developer'
+import DevelopmentCategory from '#models/development_category'
 
 /**
  * Implementación del repositorio para la creación de desarrolladores
@@ -12,10 +13,11 @@ export class DeveloperRepository implements CreateDeveloperPort {
    * @returns Promise<Developer> - Desarrollador creado
    */
   async create(developer: Developer): Promise<Developer> {
-    const existingDeveloper = await DeveloperModel.query()
-      .where('personId', developer.personId)
-      .whereNull('delete_at')
-      .first()
+    const existingDeveloper = await DeveloperModel.find(developer.personId)
+    const developmentCategory = await DevelopmentCategory.find(developer.DevelopmentCategoryId)
+    if (!developmentCategory) {
+      throw new Error('La categoría de desarrollo especificada no existe')
+    }
     if (existingDeveloper) {
       throw new Error('Ya existe un desarrollador con el mismo personId')
     }

@@ -2,8 +2,10 @@ import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import Person from './person.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
+import { compose } from '@adonisjs/core/helpers'
 
-export default class Developer extends BaseModel {
+export default class Developer extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
   declare id: number
 
@@ -11,14 +13,7 @@ export default class Developer extends BaseModel {
   declare personId: number
 
   @column()
-  declare level:
-    | 'SDL TRAINEE'
-    | 'SDL1'
-    | 'SDL2'
-    | 'SDL3'
-    | 'SDL TECH LEADER'
-    | 'SDL HEAD LEADER'
-    | 'SDL SPECIALIST'
+  declare DevelopmentCategoryId: number
 
   @column()
   declare asanaId: string
@@ -27,7 +22,7 @@ export default class Developer extends BaseModel {
   declare gitlabId: string
 
   @column.dateTime()
-  declare deleteAt: DateTime | null
+  declare deletedAt: DateTime | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

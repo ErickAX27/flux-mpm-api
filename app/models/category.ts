@@ -1,7 +1,9 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
+import { compose } from '@adonisjs/core/helpers'
 
-export default class Category extends BaseModel {
+export default class Category extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
   declare id: number
 

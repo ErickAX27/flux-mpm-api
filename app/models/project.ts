@@ -4,8 +4,10 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Person from './person.js'
 import User from './user.js'
 import Category from './category.js'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
+import { compose } from '@adonisjs/core/helpers'
 
-export default class Project extends BaseModel {
+export default class Project extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
   declare id: number
 

@@ -11,6 +11,7 @@ export interface CreateObjectivePort {
 export interface ReadObjectivePort {
   findAll(): Promise<Objective[]>
   findById(id: number): Promise<Objective | null>
+  findByProjectId(projectId: number): Promise<Objective[]>
 }
 
 export interface UpdateObjectivePort {

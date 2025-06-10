@@ -1,19 +1,19 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { ReadObjectiveUseCase } from '../../application/read-objective/read-objective.use-case.js'
-import { ObjectiveRepository } from '../repositories/read-objective.repository.js'
+import { ReadObjectiveRepository } from '../repositories/read-objective.repository.js'
 
 /**
  * Controlador para la lectura de objetivos
  */
 export default class ReadObjectiveController {
-  private readonly objectiveRepository: ObjectiveRepository
+  private readonly objectiveRepository: ReadObjectiveRepository
   private readonly readObjectiveUseCase: ReadObjectiveUseCase
 
   /**
    * Constructor del controlador
    */
   constructor() {
-    this.objectiveRepository = new ObjectiveRepository()
+    this.objectiveRepository = new ReadObjectiveRepository()
     this.readObjectiveUseCase = new ReadObjectiveUseCase(this.objectiveRepository)
   }
 

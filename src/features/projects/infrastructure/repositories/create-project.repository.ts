@@ -1,9 +1,9 @@
 import { Project } from '../../domain/interfaces/project.interface.js'
 import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import ProjectModel from '#models/project'
-import User from '#models/user'
-import { IToken } from '../../domain/types/token.interface.js'
 import Category from '#models/category'
+import { cuid } from '@adonisjs/core/helpers'
+import Person from '#models/person'
 
 /**
  * Repositorio para operaciones de creación de proyectos
@@ -21,19 +21,23 @@ export class ProjectRepository implements ProjectRepositoryPort {
     if (existingProject) {
       throw new Error('Ya existe un proyecto con este nombre')
     }
-    const user = await User.find(project.userId)
-    const token = await User.accessTokens.create(user!, ['*'], { expiresIn: '10y' })
-    const tokenJson = (token.toJSON ? token.toJSON() : token) as IToken
+    const token = await cuid()
     const category = await Category.find(project.categoryId)
-    if (!Category) {
+    // Verificar si la categoría existe
+    if (!category) {
       throw new Error('Categoría no encontrada')
+    }
+    const person = await Person.find(project.personId)
+    // Verificar si la persona existe
+    if (!person) {
+      throw new Error('Persona no encontrado')
     }
 
     // Generar el código del proyecto
     const currentYear = new Date().getFullYear().toString().slice(-2)
     const nameCode = this.generateNameCode(project.name)
     project.code = `${currentYear}${nameCode}${category!.code}` // Puedes ajustar los números si necesitas
-    project.uuid = tokenJson.token
+    project.uuid = token
     return await ProjectModel.create(project)
   }
 

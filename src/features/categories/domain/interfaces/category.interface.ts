@@ -5,8 +5,8 @@ import { DateTime } from 'luxon'
  */
 export interface Category {
   id?: number
-  categoryName: string
-  categoryValue: string
+  categoryName?: string
+  categoryValue?: string
   code?: string
   deletedAt?: DateTime | null
   createdAt?: DateTime

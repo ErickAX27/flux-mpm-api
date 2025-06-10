@@ -7,24 +7,38 @@ import { Objective } from '../../domain/interfaces/objective.interface.js'
 export class ReadObjectiveUseCase {
   /**
    * Constructor del caso de uso
-   * @param objectiveRepository - Repositorio para leer objetivos
+   * @param readObjectivePort - Repositorio para leer objetivos
    */
-  constructor(private readonly objectiveRepository: ReadObjectivePort) {}
+  constructor(private readonly readObjectivePort: ReadObjectivePort) {}
 
   /**
    * Obtiene todos los objetivos
    * @returns Promise<Objective[]> - Lista de objetivos
    */
   async findAll(): Promise<Objective[]> {
-    return await this.objectiveRepository.findAll()
+    return await this.readObjectivePort.findAll()
   }
 
   /**
    * Obtiene un objetivo por su ID
    * @param id - ID del objetivo a buscar
-   * @returns Promise<Objective | null> - Objetivo encontrado o null si no existe
+   * @returns Promise<Objective> - Objetivo encontrado
+   * @throws Error si el objetivo no existe
    */
-  async findById(id: number): Promise<Objective | null> {
-    return await this.objectiveRepository.findById(id)
+  async findById(id: number): Promise<Objective> {
+    const objective = await this.readObjectivePort.findById(id)
+    if (!objective) {
+      throw new Error('El objetivo no existe')
+    }
+    return objective
+  }
+
+  /**
+   * Obtiene todos los objetivos de un proyecto
+   * @param projectId - ID del proyecto
+   * @returns Promise<Objective[]> - Lista de objetivos del proyecto
+   */
+  async findByProjectId(projectId: number): Promise<Objective[]> {
+    return await this.readObjectivePort.findByProjectId(projectId)
   }
 }

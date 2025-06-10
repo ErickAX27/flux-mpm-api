@@ -3,6 +3,8 @@ import { UpdateDeveloperUseCase } from '../../application/update-developer/updat
 import { DeveloperRepository as UpdateDeveloperRepository } from '../repositories/update-developer.repository.js'
 import { DeveloperRepository as ReadDeveloperRepository } from '../repositories/read-developer.repository.js'
 import { Developer } from '../../domain/interfaces/developer.interface.js'
+import { updateDeveloperValidator } from '#validators/developer'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la actualización de desarrolladores
@@ -122,12 +124,11 @@ export default class UpdateDeveloperController {
     try {
       const id = httpContext.request.param('id')
       const developerData = httpContext.request.body()
-
+      const payload = await updateDeveloperValidator.validate(developerData)
       const developer: Developer = {
-        personId: developerData.personId,
-        level: developerData.level,
-        asanaId: developerData.asanaId,
-        gitlabId: developerData.gitlabId
+        DevelopmentCategoryId: payload.DevelopmentCategoryId,
+        asanaId: payload.asanaId,
+        gitlabId: payload.gitlabId
       }
 
       const updatedDeveloper = await this.updateDeveloperUseCase.execute(Number(id), developer)
@@ -137,6 +138,13 @@ export default class UpdateDeveloperController {
         httpContext.response.notFound({ error: error.message })
       } else if (error.message === 'No se puede actualizar un desarrollador eliminado') {
         httpContext.response.forbidden({ error: error.message })
+      } else if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
       } else {
         httpContext.response.badRequest({ error: error.message })
       }

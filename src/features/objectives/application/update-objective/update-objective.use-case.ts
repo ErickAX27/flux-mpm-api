@@ -28,33 +28,9 @@ export class UpdateObjectiveUseCase {
       throw new Error('El objetivo no existe')
     }
 
-    if (objective.deleteAt) {
+    if (objective.deletedAt) {
       throw new Error('No se puede actualizar un objetivo eliminado')
     }
-
-    // Validar fechas si se proporcionan
-    if (objectiveData.startDate && objectiveData.endDate) {
-      if (objectiveData.startDate > objectiveData.endDate) {
-        throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
-      }
-    } else if (objectiveData.startDate) {
-      if (objective.endDate && objectiveData.startDate > objective.endDate) {
-        throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
-      }
-    } else if (objectiveData.endDate) {
-      if (objective.startDate > objectiveData.endDate) {
-        throw new Error('La fecha de inicio debe ser anterior a la fecha de fin')
-      }
-    }
-
-    // Validar que la actividad sea válida si se proporciona
-    if (objectiveData.activity) {
-      const validActivities = ['Backend', 'Frontend', 'FullStack', 'Mockup', 'DevOps']
-      if (!validActivities.includes(objectiveData.activity)) {
-        throw new Error('La actividad no es válida')
-      }
-    }
-
     return await this.updateObjectiveRepository.update(id, objectiveData)
   }
 }

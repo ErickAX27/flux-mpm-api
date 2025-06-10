@@ -13,7 +13,7 @@ export class CategoryRepository implements CreateCategoryPort {
    */
   async create(category: Category): Promise<Category> {
     const categoryName = category.categoryName
-    const code = categoryName
+    const code = categoryName!
       .split(' ')
       .filter((word) => word !== 'de' && word !== 'para' && word !== 'no')
       .map((word) => word[0].toUpperCase())
@@ -22,7 +22,7 @@ export class CategoryRepository implements CreateCategoryPort {
 
     // Obtener códigos existentes de forma alternativa
     const existingCategories = await CategoryModel.query()
-      .where('categoryName', categoryName)
+      .where('categoryName', categoryName!)
       .whereNull('deletedAt') // Asegurarse de que no se incluyan categorías eliminadas
       .exec()
 

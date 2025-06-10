@@ -2,8 +2,10 @@ import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import User from './user.js'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
+import { compose } from '@adonisjs/core/helpers'
 
-export default class Role extends BaseModel {
+export default class Role extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
   declare id: number
 

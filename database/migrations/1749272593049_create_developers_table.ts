@@ -24,7 +24,7 @@ export default class extends BaseSchema {
       ])
       table.string('asana_id').notNullable()
       table.string('gitlab_id').notNullable()
-      table.timestamp('delete_at').nullable().defaultTo(null)
+      table.timestamp('deleted_at').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

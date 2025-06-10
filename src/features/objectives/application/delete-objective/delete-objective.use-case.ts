@@ -27,7 +27,7 @@ export class DeleteObjectiveUseCase {
       throw new Error('El objetivo no existe')
     }
 
-    if (objective.deleteAt) {
+    if (objective.deletedAt) {
       throw new Error('El objetivo ya ha sido eliminado')
     }
 

@@ -2,7 +2,8 @@ import { HttpContext } from '@adonisjs/core/http'
 import { CreateObjectiveUseCase } from '../../application/create-objective/create-objective.use-case.js'
 import { ObjectiveRepository } from '../repositories/create-objective.repository.js'
 import { CreateObjectiveDto } from '../../domain/interfaces/objective.interface.js'
-import { DateTime } from 'luxon'
+import { createObjectiveValidator } from '#validators/objective'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la creación de objetivos
@@ -139,25 +140,27 @@ export default class CreateObjectiveController {
    */
   async handle(httpContext: HttpContext): Promise<void> {
     try {
-      const objectiveData = httpContext.request.body()
-
+      const data = httpContext.request.body()
+      const payload = await createObjectiveValidator.validate(data)
       const objective: CreateObjectiveDto = {
-        projectId: objectiveData.projectId,
-        developerId: objectiveData.developerId,
-        categoryId: objectiveData.categoryId,
-        objective: objectiveData.objective,
-        activity: objectiveData.activity,
-        startDate: DateTime.fromISO(objectiveData.startDate),
-        endDate: objectiveData.endDate
-          ? DateTime.fromISO(objectiveData.endDate)
-          : DateTime.fromISO(objectiveData.startDate).plus({ days: 7 }),
-        systemsIds: objectiveData.systemsIds
+        projectId: payload.projectId,
+        objective: payload.objective,
+        name: payload.name
       }
 
       const createdObjective = await this.createObjectiveUseCase.execute(objective)
       httpContext.response.created(createdObjective)
     } catch (error) {
-      httpContext.response.badRequest({ error: error.message })
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else {
+        httpContext.response.badRequest({ error: error.message })
+      }
     }
   }
 }

@@ -1,9 +1,10 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { UpdateObjectiveUseCase } from '../../application/update-objective/update-objective.use-case.js'
 import { ObjectiveRepository as UpdateObjectiveRepository } from '../repositories/update-objective.repository.js'
-import { ObjectiveRepository as ReadObjectiveRepository } from '../repositories/read-objective.repository.js'
+import { ReadObjectiveRepository as ReadObjectiveRepository } from '../repositories/read-objective.repository.js'
 import { UpdateObjectiveDto } from '../../domain/interfaces/objective.interface.js'
-import { DateTime } from 'luxon'
+import { updateObjectiveValidator } from '#validators/objective'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la actualización de objetivos
@@ -57,37 +58,18 @@ export default class UpdateObjectiveController {
    *                 type: number
    *                 description: ID del proyecto
    *                 example: 1
-   *               developerId:
-   *                 type: number
-   *                 description: ID del desarrollador
-   *                 example: 1
-   *               categoryId:
-   *                 type: number
-   *                 description: ID de la categoría principal
-   *                 example: 1
    *               objective:
    *                 type: string
    *                 description: Descripción del objetivo
    *                 example: "Implementar autenticación"
-   *               activity:
+   *               code:
    *                 type: string
-   *                 enum: [Backend, Frontend, FullStack, Mockup, DevOps]
-   *                 description: Tipo de actividad
-   *                 example: "Backend"
-   *               startDate:
+   *                 description: Código único del objetivo
+   *                 example: "OBJ-001"
+   *               name:
    *                 type: string
-   *                 format: date-time
-   *                 description: Fecha de inicio
-   *                 example: "2024-03-20T10:00:00Z"
-   *               endDate:
-   *                 type: string
-   *                 format: date-time
-   *                 description: Fecha de fin
-   *                 example: "2024-03-27T10:00:00Z"
-   *               systems:
-   *                 type: string
-   *                 description: Lista de sistemas separados por comas
-   *                 example: "Sistema 1, Sistema 2"
+   *                 description: Nombre del objetivo
+   *                 example: "Autenticación"
    *     responses:
    *       200:
    *         description: Objetivo actualizado exitosamente
@@ -102,32 +84,28 @@ export default class UpdateObjectiveController {
    *                 projectId:
    *                   type: number
    *                   example: 1
-   *                 developerId:
-   *                   type: number
-   *                   example: 1
-   *                 categoryId:
-   *                   type: number
-   *                   example: 1
    *                 objective:
    *                   type: string
    *                   example: "Implementar autenticación"
-   *                 activity:
-   *                   type: string
-   *                   example: "Backend"
    *                 code:
    *                   type: string
-   *                   example: "PROJ-001-CAT-001-CAT-002"
-   *                 systems:
+   *                   example: "OBJ-001"
+   *                 name:
    *                   type: string
-   *                   example: "Sistema 1, Sistema 2"
-   *                 startDate:
+   *                   example: "Autenticación"
+   *                 createdAt:
    *                   type: string
    *                   format: date-time
    *                   example: "2024-03-20T10:00:00Z"
-   *                 endDate:
+   *                 updatedAt:
    *                   type: string
    *                   format: date-time
-   *                   example: "2024-03-27T10:00:00Z"
+   *                   example: "2024-03-20T10:00:00Z"
+   *                 deletedAt:
+   *                   type: string
+   *                   format: date-time
+   *                   nullable: true
+   *                   example: null
    *       400:
    *         description: Error en la solicitud
    *         content:
@@ -146,21 +124,45 @@ export default class UpdateObjectiveController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Error'
+   *       422:
+   *         description: Error de validación
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 status:
+   *                   type: number
+   *                   example: 422
+   *                 code:
+   *                   type: string
+   *                   example: "VALIDATION_ERROR"
+   *                 message:
+   *                   type: string
+   *                   example: "Entidad no procesable"
+   *                 errors:
+   *                   type: array
+   *                   items:
+   *                     type: object
+   *       403:
+   *         description: No se puede actualizar un objetivo eliminado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 error:
+   *                   type: string
+   *                   example: "No se puede actualizar un objetivo eliminado"
    */
   async handle(httpContext: HttpContext): Promise<void> {
     try {
       const id = httpContext.request.param('id')
-      const objectiveData = httpContext.request.body()
-
+      const data = httpContext.request.body()
+      const payload = await updateObjectiveValidator.validate(data)
       const objective: UpdateObjectiveDto = {
-        projectId: objectiveData.projectId,
-        developerId: objectiveData.developerId,
-        categoryId: objectiveData.categoryId,
-        objective: objectiveData.objective,
-        activity: objectiveData.activity,
-        startDate: objectiveData.startDate ? DateTime.fromISO(objectiveData.startDate) : undefined,
-        endDate: objectiveData.endDate ? DateTime.fromISO(objectiveData.endDate) : undefined,
-        systems: objectiveData.systems
+        objective: payload.objective,
+        name: payload.name
       }
 
       const updatedObjective = await this.updateObjectiveUseCase.execute(Number(id), objective)
@@ -170,6 +172,13 @@ export default class UpdateObjectiveController {
         httpContext.response.notFound({ error: error.message })
       } else if (error.message === 'No se puede actualizar un objetivo eliminado') {
         httpContext.response.forbidden({ error: error.message })
+      } else if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
       } else {
         httpContext.response.badRequest({ error: error.message })
       }

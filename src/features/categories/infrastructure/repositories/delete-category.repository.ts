@@ -12,11 +12,11 @@ export class CategoryRepository implements DeleteCategoryPort {
    * @returns Promise<void>
    */
   async delete(id: number): Promise<void> {
-    const category = await CategoryModel.query().where('id', id).whereNull('deleted_at').first()
+    const category = await CategoryModel.find(id)
     if (!category) {
-      throw new Error('Categoria no encontrada o ya eliminada')
+      throw new Error('Categoria no encontrada')
     }
     category.deletedAt = DateTime.now()
-    await category.save()
+    await category.delete()
   }
 }

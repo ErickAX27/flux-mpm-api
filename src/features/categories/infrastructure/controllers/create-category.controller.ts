@@ -2,6 +2,8 @@ import { HttpContext } from '@adonisjs/core/http'
 import { CreateCategoryUseCase } from '../../application/create-category/create-category.use-case.js'
 import { CategoryRepository } from '../repositories/create-category.repository.js'
 import { Category } from '../../domain/interfaces/category.interface.js'
+import { createCategoryValidator } from '#validators/category'
+import { errors } from '@vinejs/vine'
 
 /**
  * Controlador para la creación de categorías
@@ -102,14 +104,27 @@ export default class CreateCategoryController {
    */
   async handle(httpContext: HttpContext): Promise<void> {
     try {
+      const data = httpContext.request.all()
+      const payload = await createCategoryValidator.validate(data)
+
       const category: Category = {
-        categoryName: httpContext.request.input('categoryName'),
-        categoryValue: httpContext.request.input('categoryValue')
+        categoryName: payload.categoryName,
+        categoryValue: payload.categoryValue
       }
+
       const newCategory = await this.createCategoryUseCase.execute(category)
       httpContext.response.created(newCategory)
     } catch (error) {
-      httpContext.response.badRequest({ error: error.message })
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else {
+        httpContext.response.badRequest({ error: error.message })
+      }
     }
   }
 }

@@ -3,6 +3,8 @@ import { UpdateCategoryUseCase } from '../../application/update-category/update-
 import { CategoryRepository as UpdateCategoryRepository } from '../repositories/update-category.repository.js'
 import { CategoryRepository as ReadCategoryRepository } from '../repositories/read-category.repository.js'
 import { Category } from '../../domain/interfaces/category.interface.js'
+import { errors } from '@vinejs/vine'
+import { updateCategoryValidator } from '#validators/category'
 
 /**
  * Controlador para la actualización de categorías
@@ -124,26 +126,37 @@ export default class UpdateCategoryController {
       const id = httpContext.request.param('id')
       const categoryData = httpContext.request.body()
 
-      // Validar que los campos requeridos estén presentes
-      if (!categoryData.categoryName || !categoryData.categoryValue || !categoryData.code) {
-        throw new Error('Los campos categoryName, categoryValue y code son requeridos')
-      }
+      // Validación con VineJS
+      const payload = await updateCategoryValidator.validate(categoryData)
 
       const category: Category = {
-        categoryName: categoryData.categoryName,
-        categoryValue: categoryData.categoryValue,
-        code: categoryData.code
+        categoryValue: payload.categoryValue
       }
 
       const updatedCategory = await this.updateCategoryUseCase.execute(Number(id), category)
       httpContext.response.ok(updatedCategory)
     } catch (error) {
-      if (error.message === 'La categoría no existe') {
-        httpContext.response.notFound({ error: error.message })
+      // Manejo de errores específicos
+      if (error instanceof errors.E_VALIDATION_ERROR) {
+        // Error de validación (422 Unprocessable Entity)
+        httpContext.response.status(422).send({
+          status: 422,
+          code: 'VALIDATION_ERROR',
+          message: 'Entidad no procesable',
+          errors: error.messages
+        })
+      } else if (error.message === 'La categoría no existe') {
+        httpContext.response.notFound({
+          error: error.message
+        })
       } else if (error.message === 'No se puede actualizar una categoría eliminada') {
-        httpContext.response.forbidden({ error: error.message })
+        httpContext.response.forbidden({
+          error: error.message
+        })
       } else {
-        httpContext.response.badRequest({ error: error.message })
+        httpContext.response.badRequest({
+          error: error.message
+        })
       }
     }
   }

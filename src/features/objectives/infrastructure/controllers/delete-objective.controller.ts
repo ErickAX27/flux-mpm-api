@@ -1,7 +1,7 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { DeleteObjectiveUseCase } from '../../application/delete-objective/delete-objective.use-case.js'
 import { ObjectiveRepository as DeleteObjectiveRepository } from '../repositories/delete-objective.repository.js'
-import { ObjectiveRepository as ReadObjectiveRepository } from '../repositories/read-objective.repository.js'
+import { ReadObjectiveRepository as ReadObjectiveRepository } from '../repositories/read-objective.repository.js'
 
 /**
  * Controlador para la eliminación de objetivos
@@ -45,7 +45,7 @@ export default class DeleteObjectiveController {
    *         description: ID del objetivo a eliminar
    *         example: 1
    *     responses:
-   *       200:
+   *       204:
    *         description: Objetivo eliminado exitosamente
    *       400:
    *         description: Error en la solicitud
@@ -70,7 +70,7 @@ export default class DeleteObjectiveController {
     try {
       const id = httpContext.request.param('id')
       await this.deleteObjectiveUseCase.execute(Number(id))
-      httpContext.response.ok({ message: 'Objetivo eliminado exitosamente' })
+      httpContext.response.noContent()
     } catch (error) {
       if (error.message === 'El objetivo no existe') {
         httpContext.response.notFound({ error: error.message })
