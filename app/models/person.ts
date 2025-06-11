@@ -16,7 +16,7 @@ export default class Person extends compose(BaseModel, SoftDeletes) {
   declare lastName: string
 
   @column()
-  declare secondLastName: string
+  declare secondLastName: string | null
 
   @column()
   declare curp: string | null

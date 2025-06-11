@@ -63,6 +63,19 @@ const deleteObjectiveController = (): Promise<
   typeof import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
 > => import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
 
+const createPersonController = (): Promise<
+  typeof import('../src/features/people/infrastructure/controllers/create-person.controller.js')
+> => import('../src/features/people/infrastructure/controllers/create-person.controller.js')
+const readPersonController = (): Promise<
+  typeof import('../src/features/people/infrastructure/controllers/read-person.controller.js')
+> => import('../src/features/people/infrastructure/controllers/read-person.controller.js')
+const updatePersonController = (): Promise<
+  typeof import('../src/features/people/infrastructure/controllers/update-person.controller.js')
+> => import('../src/features/people/infrastructure/controllers/update-person.controller.js')
+const deletePersonController = (): Promise<
+  typeof import('../src/features/people/infrastructure/controllers/delete-person.controller.js')
+> => import('../src/features/people/infrastructure/controllers/delete-person.controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -128,6 +141,18 @@ router
     router.delete('/:id', [deleteObjectiveController, 'handle'])
   })
   .prefix('api/v1/objectives')
+  .use(middleware.auth())
+
+// Rutas de personas
+router
+  .group(() => {
+    router.get('/', [readPersonController, 'index'])
+    router.get('/:id', [readPersonController, 'show'])
+    router.post('/', [createPersonController, 'handle'])
+    router.put('/:id', [updatePersonController, 'handle'])
+    router.delete('/:id', [deletePersonController, 'handle'])
+  })
+  .prefix('api/v1/people')
   .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
