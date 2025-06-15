@@ -13,7 +13,7 @@ export default class Developer extends compose(BaseModel, SoftDeletes) {
   declare personId: number
 
   @column()
-  declare DevelopmentCategoryId: number
+  declare developmentCategoryId: number
 
   @column()
   declare asanaId: string

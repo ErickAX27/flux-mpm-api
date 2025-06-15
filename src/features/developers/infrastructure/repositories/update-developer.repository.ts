@@ -16,7 +16,7 @@ export class DeveloperRepository implements UpdateDeveloperPort {
    */
   async update(id: number, developerData: Partial<Developer>): Promise<Developer> {
     const developer = await DeveloperModel.findOrFail(id)
-    const developmentCategory = await DevelopmentCategory.find(developerData.DevelopmentCategoryId)
+    const developmentCategory = await DevelopmentCategory.find(developerData.developmentCategoryId)
     if (!developmentCategory) {
       throw new Error('La categoría de desarrollo especificada no existe')
     }

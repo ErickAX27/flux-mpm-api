@@ -33,6 +33,7 @@ export class GetCurrentUserRepository implements Pick<AuthenticationPorts, 'getC
             email: foundUser.email,
             password: '[REDACTED]',
             roleId: foundUser.roleId,
+            personId: foundUser.personId,
             token: token
           },
           token: token,

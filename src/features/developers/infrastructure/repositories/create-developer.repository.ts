@@ -14,7 +14,7 @@ export class DeveloperRepository implements CreateDeveloperPort {
    */
   async create(developer: Developer): Promise<Developer> {
     const existingDeveloper = await DeveloperModel.find(developer.personId)
-    const developmentCategory = await DevelopmentCategory.find(developer.DevelopmentCategoryId)
+    const developmentCategory = await DevelopmentCategory.find(developer.developmentCategoryId)
     if (!developmentCategory) {
       throw new Error('La categoría de desarrollo especificada no existe')
     }

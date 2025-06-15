@@ -6,7 +6,7 @@ import { DateTime } from 'luxon'
 export interface Developer {
   id?: number
   personId?: number
-  DevelopmentCategoryId: number
+  developmentCategoryId: number
   asanaId: string
   gitlabId: string
   deleteAt?: DateTime | null

@@ -49,7 +49,8 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
             id: user.id,
             password: '[REDACTED]',
             email: user.email,
-            roleId: user.roleId
+            roleId: user.roleId,
+            personId: user.personId
           },
           token: tokenJson.token,
           isAuthenticated: true
@@ -122,7 +123,8 @@ export class LoginAPIRepository implements Pick<AuthenticationPorts, 'login'> {
             id: foundUser.id,
             password: '[REDACTED]',
             email: foundUser.email,
-            roleId: foundUser.roleId
+            roleId: foundUser.roleId,
+            personId: foundUser.personId
           },
           token: token,
           isAuthenticated: true

@@ -114,7 +114,7 @@ export default class CreateDeveloperController {
       const payload = await createDeveloperValidator.validate(data)
       const developer: Developer = {
         personId: payload.personId,
-        DevelopmentCategoryId: payload.DevelopmentCategoryId,
+        developmentCategoryId: payload.developmentCategoryId,
         asanaId: payload.asanaId,
         gitlabId: payload.gitlabId
       }

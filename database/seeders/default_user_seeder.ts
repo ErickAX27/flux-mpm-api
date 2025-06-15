@@ -3,6 +3,7 @@ import User from '../../app/models/user.js'
 import Person from '../../app/models/person.js'
 import Role from '../../app/models/role.js'
 import { DateTime } from 'luxon'
+import DevelopmentCategory from '#models/development_category'
 
 /**
  * Seeder para crear usuarios por defecto en el sistema
@@ -67,5 +68,33 @@ export default class extends BaseSeeder {
       roleId: userRole.id,
       personId: normalPerson.id
     })
+
+    await DevelopmentCategory.createMany([
+      {
+        name: 'SDL_TRAINEE',
+        description: 'practicante',
+        slackPercentage: 20.0
+      },
+      {
+        name: 'SDL1',
+        description: 'Desarrollador',
+        slackPercentage: 15.0
+      },
+      {
+        name: 'SDL TECHLEADER',
+        description: 'Desarrollador Tecnico',
+        slackPercentage: 3.0
+      },
+      {
+        name: 'SDL HEAD LEADER',
+        description: 'Desarrollador Jefe',
+        slackPercentage: 3.0
+      },
+      {
+        name: 'SDL SENIOR SPECIALIST',
+        description: 'Desarrollador Senior',
+        slackPercentage: 3.0
+      }
+    ])
   }
 }

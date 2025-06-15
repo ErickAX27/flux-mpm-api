@@ -46,7 +46,8 @@ export class LoginRepository implements Pick<AuthenticationPorts, 'login'> {
             id: user.id,
             password: '[REDACTED]',
             email: user.email,
-            roleId: user.roleId
+            roleId: user.roleId,
+            personId: user.personId
           },
           token: tokenJson.token,
           isAuthenticated: true

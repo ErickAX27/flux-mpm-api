@@ -32,4 +32,10 @@ export interface IUser {
    * @type {string | undefined}
    */
   token?: string
+
+  /**
+   * ID del rol del usuario
+   * @type {number}
+   */
+  personId: number
 }

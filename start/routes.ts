@@ -76,6 +76,10 @@ const deletePersonController = (): Promise<
   typeof import('../src/features/people/infrastructure/controllers/delete-person.controller.js')
 > => import('../src/features/people/infrastructure/controllers/delete-person.controller.js')
 
+const developmentCategories = (): Promise<
+  typeof import('../app/controllers/development_categories_controller.js')
+> => import('../app/controllers/development_categories_controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -154,6 +158,8 @@ router
   })
   .prefix('api/v1/people')
   .use(middleware.auth())
+
+router.get('api/v1/development-categories', [developmentCategories, 'show'])
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {
