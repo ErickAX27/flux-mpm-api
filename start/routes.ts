@@ -80,6 +80,11 @@ const developmentCategories = (): Promise<
   typeof import('../app/controllers/development_categories_controller.js')
 > => import('../app/controllers/development_categories_controller.js')
 
+// Rutas de Asana (OAuth)
+const asanaLoginController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -160,6 +165,9 @@ router
   .use(middleware.auth())
 
 router.get('api/v1/development-categories', [developmentCategories, 'show'])
+
+router.get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
+router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {
