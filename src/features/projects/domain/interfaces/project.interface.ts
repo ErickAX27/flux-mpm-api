@@ -14,6 +14,7 @@ export interface Project {
   uuid?: string
   userId: number
   categoryId: number
+  projectGid?: string | null
 }
 
 export interface ProjectFilters {

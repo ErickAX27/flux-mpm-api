@@ -21,6 +21,9 @@ const updateProjectController = (): Promise<
 const deleteProjectController = (): Promise<
   typeof import('../src/features/projects/infrastructure/controllers/delete-project.controller.js')
 > => import('../src/features/projects/infrastructure/controllers/delete-project.controller.js')
+const asanaSyncController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/asana-sync.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/asana-sync.controller.js')
 import { middleware } from './kernel.js'
 import { swaggerSpec } from '../config/swagger.js'
 
@@ -108,10 +111,13 @@ router.get('reset-password', async ({ response }) => {
 router
   .group(() => {
     router.get('/', [readProjectController, 'index'])
-    router.get('/:id', [readProjectController, 'show'])
+    router.get('/:id', [readProjectController, 'show']).where('id', '^[0-9]+$')
     router.post('/', [createProjectController, 'handle'])
-    router.put('/:id', [updateProjectController, 'handle'])
-    router.delete('/:id', [deleteProjectController, 'handle'])
+    router.put('/:id', [updateProjectController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteProjectController, 'handle']).where('id', '^[0-9]+$')
+    router
+      .post('/:projectId/asana-sync', [asanaSyncController, 'handle'])
+      .where('projectId', '^[0-9]+$')
   })
   .prefix('api/v1/projects')
   .use(middleware.auth())
@@ -120,10 +126,10 @@ router
 router
   .group(() => {
     router.get('/', [readCategoryController, 'index'])
-    router.get('/:id', [readCategoryController, 'show'])
+    router.get('/:id', [readCategoryController, 'show']).where('id', '^[0-9]+$')
     router.post('/', [createCategoryController, 'handle'])
-    router.put('/:id', [updateCategoryController, 'handle'])
-    router.delete('/:id', [deleteCategoryController, 'handle'])
+    router.put('/:id', [updateCategoryController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteCategoryController, 'handle']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/categories')
   .use(middleware.auth())
@@ -132,10 +138,10 @@ router
 router
   .group(() => {
     router.get('/', [readDeveloperController, 'index'])
-    router.get('/:id', [readDeveloperController, 'show'])
+    router.get('/:id', [readDeveloperController, 'show']).where('id', '^[0-9]+$')
     router.post('/', [createDeveloperController, 'handle'])
-    router.put('/:id', [updateDeveloperController, 'handle'])
-    router.delete('/:id', [deleteDeveloperController, 'handle'])
+    router.put('/:id', [updateDeveloperController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteDeveloperController, 'handle']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/developers')
   .use(middleware.auth())
@@ -144,10 +150,10 @@ router
 router
   .group(() => {
     router.get('/', [readObjectiveController, 'index'])
-    router.get('/:id', [readObjectiveController, 'show'])
+    router.get('/:id', [readObjectiveController, 'show']).where('id', '^[0-9]+$')
     router.post('/', [createObjectiveController, 'handle'])
-    router.put('/:id', [updateObjectiveController, 'handle'])
-    router.delete('/:id', [deleteObjectiveController, 'handle'])
+    router.put('/:id', [updateObjectiveController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteObjectiveController, 'handle']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/objectives')
   .use(middleware.auth())
@@ -156,17 +162,19 @@ router
 router
   .group(() => {
     router.get('/', [readPersonController, 'index'])
-    router.get('/:id', [readPersonController, 'show'])
+    router.get('/:id', [readPersonController, 'show']).where('id', '^[0-9]+$')
     router.post('/', [createPersonController, 'handle'])
-    router.put('/:id', [updatePersonController, 'handle'])
-    router.delete('/:id', [deletePersonController, 'handle'])
+    router.put('/:id', [updatePersonController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deletePersonController, 'handle']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/people')
   .use(middleware.auth())
 
 router.get('api/v1/development-categories', [developmentCategories, 'show'])
 
-router.get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
+router
+  .get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
+  .where('userId', '^[0-9]+$')
 router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
 
 router.get('/', async (): Promise<{ hola: string }> => {

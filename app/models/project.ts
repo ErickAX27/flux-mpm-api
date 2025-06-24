@@ -47,6 +47,9 @@ export default class Project extends compose(BaseModel, SoftDeletes) {
   @column()
   declare userId: number
 
+  @column()
+  declare projectGid: string | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

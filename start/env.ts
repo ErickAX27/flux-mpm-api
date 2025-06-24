@@ -35,5 +35,18 @@ export default await Env.create(new URL('../', import.meta.url), {
   |----------------------------------------------------------
   */
   SMTP_HOST: Env.schema.string(),
-  SMTP_PORT: Env.schema.string()
+  SMTP_PORT: Env.schema.string(),
+
+  /*
+  |----------------------------------------------------------
+  | Variables for configuring Asana OAuth and API
+  |----------------------------------------------------------
+  */
+  ASANA_CLIENT_ID: Env.schema.string(),
+  ASANA_CLIENT_SECRET: Env.schema.string(),
+  ASANA_REDIRECT_URI: Env.schema.string(),
+  ASANA_WORKSPACE_ID: Env.schema.string(),
+  ASANA_TOKEN_SECRET: Env.schema.string(),
+  ASANA_OAUTH_REDIRECT_URL: Env.schema.string.optional(),
+  ASANA_OAUTH_ERROR_REDIRECT_URL: Env.schema.string.optional()
 })
