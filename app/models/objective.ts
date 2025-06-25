@@ -21,6 +21,9 @@ export default class Objective extends compose(BaseModel, SoftDeletes) {
   @column()
   declare name: string
 
+  @column()
+  declare objectiveGid: string | null
+
   @column.dateTime()
   declare deletedAt: DateTime | null
 

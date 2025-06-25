@@ -3,15 +3,19 @@ import { AsanaSyncUseCase } from '../../application/asana-sync/asana-sync.use-ca
 import { ProjectRepository } from '../repositories/asana-sync.repository.js'
 import { AsanaTokenRepository } from '../../../asana/infrastructure/repositories/asana-token.repository.js'
 import { AsanaProjectService } from '../../../asana/infrastructure/services/asana-project.service.js'
+import { AsanaObjectiveService } from '../../../asana/infrastructure/services/asana-objective.service.js'
+import { AsanaSyncObjectiveRepository } from '../../../objectives/infrastructure/repositories/asana-sync-objective.repository.js'
 
 /**
  * Controlador para la sincronización de proyectos con Asana
- * Maneja las solicitudes HTTP relacionadas con la sincronización de proyectos
+ * Maneja las solicitudes HTTP relacionadas con la sincronización de proyectos y objetivos
  */
 export default class AsanaSyncController {
   private readonly projectRepository: ProjectRepository
   private readonly asanaTokenRepository: AsanaTokenRepository
   private readonly asanaProjectService: AsanaProjectService
+  private readonly asanaObjectiveService: AsanaObjectiveService
+  private readonly objectiveRepository: AsanaSyncObjectiveRepository
   private readonly asanaSyncUseCase: AsanaSyncUseCase
 
   /**
@@ -22,10 +26,14 @@ export default class AsanaSyncController {
     this.projectRepository = new ProjectRepository()
     this.asanaTokenRepository = new AsanaTokenRepository()
     this.asanaProjectService = new AsanaProjectService()
+    this.asanaObjectiveService = new AsanaObjectiveService()
+    this.objectiveRepository = new AsanaSyncObjectiveRepository()
     this.asanaSyncUseCase = new AsanaSyncUseCase(
       this.projectRepository,
       this.asanaTokenRepository,
-      this.asanaProjectService
+      this.asanaProjectService,
+      this.asanaObjectiveService,
+      this.objectiveRepository
     )
   }
 
@@ -39,8 +47,8 @@ export default class AsanaSyncController {
    *     tags:
    *       - Projects
    *       - Asana
-   *     summary: Sincronizar proyecto con Asana
-   *     description: Crea o actualiza un proyecto en Asana y guarda el GID en la base de datos. Requiere autenticación y un token válido de Asana.
+   *     summary: Sincronizar proyecto y objetivos con Asana
+   *     description: Crea o actualiza un proyecto en Asana junto con todos sus objetivos/epics. Los objetivos se crean como epics en Asana con el formato "CÓDIGO Nombre". Requiere autenticación y un token válido de Asana.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -53,7 +61,7 @@ export default class AsanaSyncController {
    *         example: 1
    *     responses:
    *       200:
-   *         description: Proyecto sincronizado exitosamente con Asana
+   *         description: Proyecto y objetivos sincronizados exitosamente con Asana
    *         content:
    *           application/json:
    *             schema:

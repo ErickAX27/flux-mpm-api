@@ -5,13 +5,13 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.table(this.tableName, (table) => {
-      table.string('project_gid').nullable()
+      table.string('project_gid').nullable().after('code')
     })
   }
 
   async down() {
     this.schema.table(this.tableName, (table) => {
-      table.string('project_gid').nullable()
+      table.string('project_gid').nullable().after('code')
     })
   }
 }

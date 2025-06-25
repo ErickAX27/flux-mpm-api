@@ -2,10 +2,15 @@ import { Project } from '../../domain/interfaces/project.interface.js'
 import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import type { AsanaTokenRepositoryInterface } from '../../../asana/domain/interfaces/asana-token-repository.interface.js'
 import type { AsanaProjectServiceInterface } from '../../../asana/domain/interfaces/asana-project-service.interface.js'
+import type { AsanaObjectiveServiceInterface } from '../../../asana/domain/interfaces/asana-objective-service.interface.js'
+import type {
+  ReadObjectivePort,
+  UpdateObjectivePort
+} from '../../../objectives/domain/ports/objective.ports.js'
 
 /**
  * Caso de uso para la sincronización de proyectos con Asana
- * Maneja la lógica de negocio para crear o actualizar proyectos en Asana
+ * Maneja la lógica de negocio para crear o actualizar proyectos y objetivos en Asana
  */
 export class AsanaSyncUseCase {
   /**
@@ -13,15 +18,19 @@ export class AsanaSyncUseCase {
    * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos para realizar operaciones de base de datos
    * @param {AsanaTokenRepositoryInterface} asanaTokenRepository - Repositorio de tokens de Asana
    * @param {AsanaProjectServiceInterface} asanaProjectService - Servicio de proyectos de Asana
+   * @param {AsanaObjectiveServiceInterface} asanaObjectiveService - Servicio de objetivos de Asana
+   * @param {ReadObjectivePort & UpdateObjectivePort} objectiveRepository - Repositorio de objetivos
    */
   constructor(
     private readonly projectRepository: ProjectRepositoryPort,
     private readonly asanaTokenRepository: AsanaTokenRepositoryInterface,
-    private readonly asanaProjectService: AsanaProjectServiceInterface
+    private readonly asanaProjectService: AsanaProjectServiceInterface,
+    private readonly asanaObjectiveService: AsanaObjectiveServiceInterface,
+    private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
   ) {}
 
   /**
-   * Sincroniza un proyecto con Asana
+   * Sincroniza un proyecto con Asana, incluyendo sus objetivos
    * @param {number} projectId - ID del proyecto a sincronizar
    * @param {number} userId - ID del usuario autenticado
    * @returns {Promise<Project>} Proyecto actualizado con el GID de Asana
@@ -79,6 +88,74 @@ export class AsanaSyncUseCase {
       projectGid
     })
 
+    // Sincronizar objetivos del proyecto
+    await this.syncProjectObjectives(projectId, projectGid, asanaToken.accessToken)
+
     return updatedProject
+  }
+
+  /**
+   * Sincroniza los objetivos de un proyecto con Asana
+   * @param {number} projectId - ID del proyecto
+   * @param {string} projectGid - GID del proyecto en Asana
+   * @param {string} accessToken - Token de acceso de Asana
+   * @private
+   */
+  private async syncProjectObjectives(
+    projectId: number,
+    projectGid: string,
+    accessToken: string
+  ): Promise<void> {
+    // Obtener todos los objetivos del proyecto
+    const objectives = await this.objectiveRepository.findByProjectId(projectId)
+
+    // Obtener objetivos existentes en Asana para este proyecto
+    const asanaObjectives = await this.asanaObjectiveService.getProjectObjectives(
+      accessToken,
+      projectGid
+    )
+
+    // Crear un mapa de objetivos de Asana por nombre para facilitar la búsqueda
+    const asanaObjectivesMap = new Map(asanaObjectives.map((obj) => [obj.name, obj]))
+
+    // Procesar cada objetivo del proyecto
+    for (const objective of objectives) {
+      // Crear el nombre del objetivo concatenando el código al principio
+      const objectiveName = `${objective.code} ${objective.name}`
+      const objectiveDescription = objective.objective
+
+      // Verificar si el objetivo ya existe en Asana
+      const existingAsanaObjective = asanaObjectivesMap.get(objectiveName)
+
+      if (existingAsanaObjective) {
+        // Si existe, actualizar el objetivo en Asana
+        await this.asanaObjectiveService.updateObjective(
+          accessToken,
+          existingAsanaObjective.gid,
+          objectiveName,
+          objectiveDescription
+        )
+
+        // Actualizar el GID en la base de datos si no lo tiene
+        if (!objective.objectiveGid) {
+          await this.objectiveRepository.update(objective.id!, {
+            objectiveGid: existingAsanaObjective.gid
+          })
+        }
+      } else {
+        // Si no existe, crear un nuevo objetivo en Asana
+        const objectiveGid = await this.asanaObjectiveService.createObjective(
+          accessToken,
+          projectGid,
+          objectiveName,
+          objectiveDescription
+        )
+
+        // Guardar el GID en la base de datos
+        await this.objectiveRepository.update(objective.id!, {
+          objectiveGid
+        })
+      }
+    }
   }
 }

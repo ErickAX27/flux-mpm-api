@@ -5,8 +5,8 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.table(this.tableName, (table) => {
-      table.string('code').notNullable()
-      table.string('uuid').notNullable().unique()
+      table.string('code').notNullable().after('person_id')
+      table.string('uuid').notNullable().unique().after('code')
       table
         .integer('user_id')
         .unsigned()
@@ -14,6 +14,7 @@ export default class extends BaseSchema {
         .inTable('users')
         .onDelete('CASCADE')
         .notNullable()
+        .after('uuid')
     })
   }
 

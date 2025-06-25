@@ -12,6 +12,7 @@ export default class extends BaseSchema {
         .inTable('development_categories')
         .onDelete('CASCADE')
         .notNullable()
+        .after('person_id')
     })
   }
 

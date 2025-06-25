@@ -16,7 +16,7 @@ export default class extends BaseSchema {
       table.dropColumn('activity')
       table.dropColumn('start_date')
       table.dropColumn('end_date')
-      table.string('name').notNullable()
+      table.string('name').notNullable().after('code')
     })
   }
 

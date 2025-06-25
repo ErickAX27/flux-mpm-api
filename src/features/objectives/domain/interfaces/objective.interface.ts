@@ -6,6 +6,7 @@ export interface Objective {
   objective: string
   code: string
   name: string
+  objectiveGid?: string | null
   deletedAt?: DateTime | null
   createdAt?: DateTime
   updatedAt?: DateTime
@@ -21,6 +22,7 @@ export interface CreateObjectiveDto {
 export interface UpdateObjectiveDto {
   projectId?: number
   objective?: string
+  objectiveGid?: string | null
   code?: string
   name?: string
 }

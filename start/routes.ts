@@ -65,6 +65,10 @@ const updateObjectiveController = (): Promise<
 const deleteObjectiveController = (): Promise<
   typeof import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
 > => import('../src/features/objectives/infrastructure/controllers/delete-objective.controller.js')
+const asanaSyncObjectiveController = (): Promise<
+  typeof import('../src/features/objectives/infrastructure/controllers/asana-sync-objective.controller.js')
+> =>
+  import('../src/features/objectives/infrastructure/controllers/asana-sync-objective.controller.js')
 
 const createPersonController = (): Promise<
   typeof import('../src/features/people/infrastructure/controllers/create-person.controller.js')
@@ -154,6 +158,9 @@ router
     router.post('/', [createObjectiveController, 'handle'])
     router.put('/:id', [updateObjectiveController, 'handle']).where('id', '^[0-9]+$')
     router.delete('/:id', [deleteObjectiveController, 'handle']).where('id', '^[0-9]+$')
+    router
+      .post('/:projectId/asana-sync', [asanaSyncObjectiveController, 'handle'])
+      .where('projectId', '^[0-9]+$')
   })
   .prefix('api/v1/objectives')
   .use(middleware.auth())
