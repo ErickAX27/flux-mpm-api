@@ -8,6 +8,7 @@ export interface Developer {
   personId?: number
   developmentCategoryId: number
   asanaId: string
+  asanaAccountGid?: string | null
   gitlabId: string
   deleteAt?: DateTime | null
   createdAt?: DateTime

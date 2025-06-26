@@ -53,6 +53,13 @@ const deleteDeveloperController = (): Promise<
   typeof import('../src/features/developers/infrastructure/controllers/delete-developer.controller.js')
 > => import('../src/features/developers/infrastructure/controllers/delete-developer.controller.js')
 
+const asanaWorkspaceUsersController = (): Promise<
+  typeof import('../src/features/developers/infrastructure/controllers/asana-workspace-users.controller.js')
+> =>
+  import(
+    '../src/features/developers/infrastructure/controllers/asana-workspace-users.controller.js'
+  )
+
 const createObjectiveController = (): Promise<
   typeof import('../src/features/objectives/infrastructure/controllers/create-objective.controller.js')
 > => import('../src/features/objectives/infrastructure/controllers/create-objective.controller.js')
@@ -146,6 +153,10 @@ router
     router.post('/', [createDeveloperController, 'handle'])
     router.put('/:id', [updateDeveloperController, 'handle']).where('id', '^[0-9]+$')
     router.delete('/:id', [deleteDeveloperController, 'handle']).where('id', '^[0-9]+$')
+    router.get('/asana-workspace-users', [asanaWorkspaceUsersController, 'getWorkspaceUsers'])
+    router
+      .post('/:developerId/asana-assign-gid', [asanaWorkspaceUsersController, 'assignGid'])
+      .where('developerId', '^[0-9]+$')
   })
   .prefix('api/v1/developers')
   .use(middleware.auth())

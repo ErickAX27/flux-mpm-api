@@ -22,6 +22,7 @@ export class UpdateDeveloperUseCase {
   /**
    * Ejecuta el caso de uso para actualizar un desarrollador
    * No permite actualizar desarrolladores que han sido eliminados
+   * Si se cambia el email de Asana, elimina el GID asociado
    * @param id - Identificador del desarrollador a actualizar
    * @param developer - Datos actualizados del desarrollador
    * @returns Promise<Developer> - Desarrollador actualizado
@@ -36,6 +37,13 @@ export class UpdateDeveloperUseCase {
 
     if (existingDeveloper.deleteAt) {
       throw new Error('No se puede actualizar un desarrollador eliminado')
+    }
+
+    // Si se está cambiando el email de Asana, eliminar el GID asociado
+    if (developer.asanaId && existingDeveloper.asanaId !== developer.asanaId) {
+      // Primero actualizar sin el GID
+      const developerWithoutGid = { ...developer, asanaAccountGid: null }
+      return await this.developerRepository.update(id, developerWithoutGid)
     }
 
     return await this.developerRepository.update(id, developer)

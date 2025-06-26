@@ -19,6 +19,9 @@ export default class Developer extends compose(BaseModel, SoftDeletes) {
   declare asanaId: string
 
   @column()
+  declare asanaAccountGid: string | null
+
+  @column()
   declare gitlabId: string
 
   @column.dateTime()

@@ -7,6 +7,7 @@ import type {
   ReadObjectivePort,
   UpdateObjectivePort
 } from '../../../objectives/domain/ports/objective.ports.js'
+import axios from 'axios'
 
 /**
  * Caso de uso para la sincronización de proyectos con Asana
@@ -60,6 +61,9 @@ export class AsanaSyncUseCase {
       throw new Error('No tiene permisos para sincronizar este proyecto')
     }
 
+    // Obtener el GID del usuario de Asana
+    const userGid = await this.getUserAsanaGid(asanaToken.accessToken)
+
     // Obtener el workspace ID del servicio
     const workspaceId = this.asanaProjectService.getWorkspaceId()
 
@@ -89,9 +93,31 @@ export class AsanaSyncUseCase {
     })
 
     // Sincronizar objetivos del proyecto
-    await this.syncProjectObjectives(projectId, projectGid, asanaToken.accessToken)
+    await this.syncProjectObjectives(projectId, projectGid, asanaToken.accessToken, userGid)
 
     return updatedProject
+  }
+
+  /**
+   * Obtiene el GID del usuario autenticado en Asana
+   * @param {string} accessToken - Token de acceso de Asana
+   * @returns {Promise<string>} GID del usuario en Asana
+   * @private
+   */
+  private async getUserAsanaGid(accessToken: string): Promise<string> {
+    try {
+      const response = await axios.get('https://app.asana.com/api/1.0/users/me', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      })
+      return response.data.data.gid
+    } catch (error) {
+      console.error('Error al obtener GID del usuario de Asana:', error)
+      // Si no se puede obtener el GID del usuario, continuar sin assignee
+      return ''
+    }
   }
 
   /**
@@ -99,12 +125,14 @@ export class AsanaSyncUseCase {
    * @param {number} projectId - ID del proyecto
    * @param {string} projectGid - GID del proyecto en Asana
    * @param {string} accessToken - Token de acceso de Asana
+   * @param {string} userGid - GID del usuario que será assignee de los objetivos
    * @private
    */
   private async syncProjectObjectives(
     projectId: number,
     projectGid: string,
-    accessToken: string
+    accessToken: string,
+    userGid: string
   ): Promise<void> {
     // Obtener todos los objetivos del proyecto
     const objectives = await this.objectiveRepository.findByProjectId(projectId)
@@ -143,12 +171,13 @@ export class AsanaSyncUseCase {
           })
         }
       } else {
-        // Si no existe, crear un nuevo objetivo en Asana
+        // Si no existe, crear un nuevo objetivo en Asana con el assignee
         const objectiveGid = await this.asanaObjectiveService.createObjective(
           accessToken,
           projectGid,
           objectiveName,
-          objectiveDescription
+          objectiveDescription,
+          userGid
         )
 
         // Guardar el GID en la base de datos

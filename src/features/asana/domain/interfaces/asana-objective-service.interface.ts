@@ -9,13 +9,15 @@ export interface AsanaObjectiveServiceInterface {
    * @param projectGid GID del proyecto en Asana
    * @param objectiveName Nombre del objetivo
    * @param objectiveDescription Descripción del objetivo
+   * @param assigneeGid GID del usuario que será el assignee del objetivo
    * @returns Promise con el GID del objetivo creado
    */
   createObjective(
     accessToken: string,
     projectGid: string,
     objectiveName: string,
-    objectiveDescription: string
+    objectiveDescription: string,
+    assigneeGid?: string
   ): Promise<string>
 
   /**

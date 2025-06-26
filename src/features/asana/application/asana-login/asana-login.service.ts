@@ -6,6 +6,7 @@ import Env from '#start/env'
 import axios from 'axios'
 import type { AsanaTokenRepositoryInterface } from '../../domain/interfaces/asana-token-repository.interface.js'
 import type { AsanaAuthServiceInterface } from '../../domain/interfaces/asana-auth-service.interface.js'
+import User from '#models/user'
 
 /**
  *
@@ -97,6 +98,23 @@ export class AsanaLoginService implements AsanaAuthServiceInterface {
       console.error('Guardando tokens en base de datos...')
       await this.tokenRepository.createOrUpdateForUser(userId, accessToken, refreshToken, expiresAt)
       console.error('Tokens guardados exitosamente')
+
+      // Obtener el GID del usuario autenticado en Asana
+      const meResponse = await axios.get('https://app.asana.com/api/1.0/users/me', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
+      })
+      const userGid = meResponse.data?.data?.gid
+      if (userGid) {
+        // Guardar el GID en el usuario
+        await User.query().where('id', userId).update({ userGid })
+        console.error('userGid de Asana guardado exitosamente:', userGid)
+      } else {
+        console.error('No se pudo obtener el userGid de Asana')
+      }
     } catch (error) {
       console.error('Error en handleCallback:', error)
 

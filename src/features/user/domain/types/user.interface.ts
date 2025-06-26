@@ -38,4 +38,10 @@ export interface IUser {
    * @type {number}
    */
   personId: number
+
+  /**
+   * Gid de usuario en Asana
+   * @type {number}
+   */
+  userGid?: string
 }

@@ -37,6 +37,9 @@ export default class User extends compose(BaseModel, authFinder, SoftDeletes) {
   @column()
   declare personId: number
 
+  @column()
+  declare userGid: string | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
