@@ -4,6 +4,8 @@ import { AsanaAssignGidUseCase } from '../../application/asana-assign-gid/asana-
 import { AsanaSyncDeveloperRepository } from '../repositories/asana-sync-developer.repository.js'
 import { AsanaTokenRepository } from '../../../asana/infrastructure/repositories/asana-token.repository.js'
 import { AsanaAccountService } from '../../../asana/infrastructure/services/asana-account.service.js'
+import { AsanaWorkspaceRepository } from '../../../asana/infrastructure/repositories/asana-workspace.repository.js'
+import { AsanaTokenService } from '../../../asana/infrastructure/services/asana-token.service.js'
 
 /**
  * Controlador para manejar usuarios del workspace de Asana y asignación de GIDs
@@ -13,6 +15,8 @@ export default class AsanaWorkspaceUsersController {
   private readonly asanaTokenRepository: AsanaTokenRepository
   private readonly asanaAccountService: AsanaAccountService
   private readonly developerRepository: AsanaSyncDeveloperRepository
+  private readonly asanaWorkspaceRepository: AsanaWorkspaceRepository
+  private readonly asanaTokenService: AsanaTokenService
   private readonly asanaGetWorkspaceUsersUseCase: AsanaGetWorkspaceUsersUseCase
   private readonly asanaAssignGidUseCase: AsanaAssignGidUseCase
 
@@ -24,13 +28,15 @@ export default class AsanaWorkspaceUsersController {
     this.asanaTokenRepository = new AsanaTokenRepository()
     this.asanaAccountService = new AsanaAccountService()
     this.developerRepository = new AsanaSyncDeveloperRepository()
+    this.asanaWorkspaceRepository = new AsanaWorkspaceRepository()
+    this.asanaTokenService = new AsanaTokenService(this.asanaTokenRepository)
     this.asanaGetWorkspaceUsersUseCase = new AsanaGetWorkspaceUsersUseCase(
-      this.asanaTokenRepository,
+      this.asanaTokenService,
       this.asanaAccountService,
       this.developerRepository
     )
     this.asanaAssignGidUseCase = new AsanaAssignGidUseCase(
-      this.asanaTokenRepository,
+      this.asanaTokenService,
       this.developerRepository
     )
   }
@@ -38,9 +44,9 @@ export default class AsanaWorkspaceUsersController {
   /**
    * Maneja la solicitud para obtener usuarios del workspace de Asana
    * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
-   * @returns {Promise<void>} Respuesta HTTP con la lista de usuarios disponibles
+   * @returns {Promise<void>} Respuesta HTTP con la lista de usuarios o error
    * @swagger
-   * /api/v1/developers/asana-workspace-users:
+   * /api/v1/developers/workspace/{workspaceId}/asana-workspace-users:
    *   get:
    *     tags:
    *       - Developers
@@ -49,6 +55,14 @@ export default class AsanaWorkspaceUsersController {
    *     description: Obtiene todos los usuarios del workspace de Asana, excluyendo los GIDs ya registrados en desarrolladores. Requiere autenticación y un token válido de Asana.
    *     security:
    *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: workspaceId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: ID del workspace local
+   *         example: 1
    *     responses:
    *       200:
    *         description: Lista de usuarios obtenida exitosamente
@@ -69,11 +83,11 @@ export default class AsanaWorkspaceUsersController {
    *                       name:
    *                         type: string
    *                         description: Nombre del usuario
-   *                         example: "John Doe"
+   *                         example: "Juan Pérez"
    *                       email:
    *                         type: string
    *                         description: Email del usuario
-   *                         example: "john.doe@example.com"
+   *                         example: "juan.perez@example.com"
    *                 message:
    *                   type: string
    *                   example: "Usuarios del workspace obtenidos exitosamente"
@@ -97,6 +111,16 @@ export default class AsanaWorkspaceUsersController {
    *                 error:
    *                   type: string
    *                   example: "El token de Asana ha expirado. Por favor, refresque su sesión de Asana"
+   *       404:
+   *         description: Workspace no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 error:
+   *                   type: string
+   *                   example: "Workspace no encontrado"
    *       500:
    *         description: Error interno del servidor
    *         content:
@@ -106,33 +130,47 @@ export default class AsanaWorkspaceUsersController {
    *               properties:
    *                 error:
    *                   type: string
-   *                   example: "Error al obtener usuarios del workspace"
+   *                   example: "Error al obtener usuarios del workspace de Asana"
    */
   async getWorkspaceUsers(httpContext: HttpContext): Promise<void> {
     try {
       const user = await httpContext.auth.use('api').authenticate()
+      const workspaceId = Number(httpContext.request.param('workspaceId'))
 
-      const users = await this.asanaGetWorkspaceUsersUseCase.execute(user!.id)
+      if (!workspaceId) {
+        return httpContext.response.badRequest({ error: 'ID de workspace inválido' })
+      }
+
+      // Obtener el workspace por su ID local para obtener su GID de Asana
+      const workspace = await this.asanaWorkspaceRepository.findById(workspaceId)
+      if (!workspace) {
+        return httpContext.response.notFound({ error: 'Workspace no encontrado' })
+      }
+
+      const users = await this.asanaGetWorkspaceUsersUseCase.execute(
+        user!.id,
+        workspace.workspaceGid
+      )
       httpContext.response.ok({
         users,
         message: 'Usuarios del workspace obtenidos exitosamente'
       })
     } catch (error) {
-      if (error.message.includes('token de Asana ha expirado')) {
+      if (error.message.includes('No se encontró un token de Asana')) {
         return httpContext.response.status(403).send({
           error: error.message
         })
       }
 
-      if (error.message.includes('No se encontró un token de Asana')) {
-        return httpContext.response.status(400).send({
+      if (error.message.includes('no se pudo refrescar')) {
+        return httpContext.response.status(403).send({
           error: error.message
         })
       }
 
       console.error('Error en AsanaWorkspaceUsersController.getWorkspaceUsers:', error)
       httpContext.response.status(500).send({
-        error: 'Error interno del servidor al obtener usuarios del workspace'
+        error: 'Error interno del servidor al obtener usuarios del workspace de Asana'
       })
     }
   }
@@ -258,14 +296,14 @@ export default class AsanaWorkspaceUsersController {
         message: 'GID de Asana asignado exitosamente'
       })
     } catch (error) {
-      if (error.message.includes('token de Asana ha expirado')) {
+      if (error.message.includes('No se encontró un token de Asana')) {
         return httpContext.response.status(403).send({
           error: error.message
         })
       }
 
-      if (error.message.includes('No se encontró un token de Asana')) {
-        return httpContext.response.status(400).send({
+      if (error.message.includes('no se pudo refrescar')) {
+        return httpContext.response.status(403).send({
           error: error.message
         })
       }
@@ -288,6 +326,90 @@ export default class AsanaWorkspaceUsersController {
       console.error('Error en AsanaWorkspaceUsersController.assignGid:', error)
       httpContext.response.status(500).send({
         error: 'Error interno del servidor al asignar GID de Asana'
+      })
+    }
+  }
+
+  /**
+   * Maneja la solicitud para limpiar el GID de Asana de un desarrollador
+   * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
+   * @returns {Promise<void>} Respuesta HTTP con confirmación
+   * @swagger
+   * /api/v1/developers/{developerId}/asana-gid:
+   *   delete:
+   *     tags:
+   *       - Developers
+   *       - Asana
+   *     summary: Limpiar GID de Asana de un desarrollador
+   *     description: Elimina la asignación de GID de Asana de un desarrollador. Requiere autenticación.
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: developerId
+   *         schema:
+   *           type: integer
+   *         required: true
+   *         description: ID del desarrollador
+   *         example: 1
+   *     responses:
+   *       200:
+   *         description: GID eliminado exitosamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                   example: "GID de Asana eliminado exitosamente"
+   *       404:
+   *         description: Desarrollador no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 error:
+   *                   type: string
+   *                   example: "Desarrollador no encontrado"
+   *       500:
+   *         description: Error interno del servidor
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 error:
+   *                   type: string
+   *                   example: "Error al eliminar GID de Asana"
+   */
+  async clearAsanaGid(httpContext: HttpContext): Promise<void> {
+    try {
+      const developerId = Number(httpContext.request.param('developerId'))
+
+      if (!developerId) {
+        return httpContext.response.badRequest({ error: 'ID de desarrollador inválido' })
+      }
+
+      // Obtener el desarrollador
+      const developer = await this.developerRepository.findById(developerId)
+      if (!developer) {
+        return httpContext.response.notFound({ error: 'Desarrollador no encontrado' })
+      }
+
+      // Limpiar el GID de Asana
+      await this.developerRepository.update(developerId, {
+        asanaAccountGid: null
+      })
+
+      httpContext.response.ok({
+        message: 'GID de Asana eliminado exitosamente'
+      })
+    } catch (error) {
+      console.error('Error en AsanaWorkspaceUsersController.clearAsanaGid:', error)
+      httpContext.response.status(500).send({
+        error: 'Error interno del servidor al eliminar GID de Asana'
       })
     }
   }

@@ -1,5 +1,5 @@
 import { ReadCategoryPort } from '../../domain/ports/category.ports.js'
-import { Category } from '../../domain/interfaces/category.interface.js'
+import { Category, CategoryFilters } from '../../domain/interfaces/category.interface.js'
 
 /**
  * Caso de uso para la lectura de categorías
@@ -17,10 +17,11 @@ export class ReadCategoryUseCase {
 
   /**
    * Ejecuta el caso de uso para obtener todas las categorías activas
+   * @param filters - Filtros opcionales para la búsqueda
    * @returns Promise<Category[]> - Lista de categorías no eliminadas
    */
-  async findAll(): Promise<Category[]> {
-    const categories = await this.categoryRepository.findAll()
+  async findAll(filters?: CategoryFilters): Promise<Category[]> {
+    const categories = await this.categoryRepository.findAll(filters)
     return categories.filter((category) => !category.deletedAt)
   }
 

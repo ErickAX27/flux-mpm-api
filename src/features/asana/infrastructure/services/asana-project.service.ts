@@ -3,7 +3,6 @@
  * Implementa la lógica para crear y actualizar proyectos usando la API de Asana.
  */
 import axios from 'axios'
-import Env from '#start/env'
 import type { AsanaProjectServiceInterface } from '../../domain/interfaces/asana-project-service.interface.js'
 
 /**
@@ -106,18 +105,5 @@ export class AsanaProjectService implements AsanaProjectServiceInterface {
     const expirationDate = new Date(expiresAt)
     const currentDate = new Date()
     return currentDate >= expirationDate
-  }
-
-  /**
-   * Obtiene el workspace ID configurado en las variables de entorno.
-   * @returns Workspace ID de Asana
-   * @throws Error si no está configurado
-   */
-  getWorkspaceId(): string {
-    const workspaceId = Env.get('ASANA_WORKSPACE_ID')
-    if (!workspaceId) {
-      throw new Error('ASANA_WORKSPACE_ID no está configurado')
-    }
-    return workspaceId
   }
 }

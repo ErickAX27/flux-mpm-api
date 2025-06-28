@@ -4,6 +4,7 @@ import Person from '../../app/models/person.js'
 import Role from '../../app/models/role.js'
 import { DateTime } from 'luxon'
 import DevelopmentCategory from '#models/development_category'
+import AsanaWorkspace from '#models/asana_workspace'
 
 /**
  * Seeder para crear usuarios por defecto en el sistema
@@ -67,6 +68,12 @@ export default class extends BaseSeeder {
       active: 1,
       roleId: userRole.id,
       personId: normalPerson.id
+    })
+
+    await AsanaWorkspace.create({
+      name: 'SuperNovaTest',
+      workspaceGid: '1210619956250550',
+      userId: 1
     })
 
     await DevelopmentCategory.createMany([

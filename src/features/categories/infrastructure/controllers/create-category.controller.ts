@@ -109,7 +109,8 @@ export default class CreateCategoryController {
 
       const category: Category = {
         categoryName: payload.categoryName,
-        categoryValue: payload.categoryValue
+        categoryValue: payload.categoryValue,
+        workspaceId: payload.workspaceId
       }
 
       const newCategory = await this.createCategoryUseCase.execute(category)

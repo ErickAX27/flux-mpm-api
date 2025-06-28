@@ -13,7 +13,11 @@ export class ProjectRepository implements ProjectRepositoryPort {
    * @returns {Promise<Project | null>} Proyecto encontrado o null si no existe o está eliminado
    */
   async findById(id: number): Promise<Project | null> {
-    return await ProjectModel.query().where('id', id).whereNull('deleted_at').first()
+    return await ProjectModel.query()
+      .where('id', id)
+      .whereNull('deleted_at')
+      .preload('workspace')
+      .first()
   }
 
   /**
@@ -29,7 +33,14 @@ export class ProjectRepository implements ProjectRepositoryPort {
       .whereNull('deleted_at')
       .firstOrFail()
 
-    return await existingProject.merge(project).save()
+    await existingProject.merge(project).save()
+
+    // Retornar el proyecto actualizado con la relación workspace cargada
+    return await ProjectModel.query()
+      .where('id', id)
+      .whereNull('deleted_at')
+      .preload('workspace')
+      .firstOrFail()
   }
 
   /**

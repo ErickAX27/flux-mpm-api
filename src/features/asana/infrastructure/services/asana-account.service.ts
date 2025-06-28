@@ -3,7 +3,6 @@
  * Implementa la lógica para obtener información de usuarios usando la API de Asana.
  */
 import axios from 'axios'
-import Env from '#start/env'
 import type { AsanaAccountServiceInterface } from '../../domain/interfaces/asana-account-service.interface.js'
 
 /**
@@ -70,11 +69,13 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
   /**
    * Obtiene todos los usuarios del workspace de Asana, excluyendo los GIDs ya registrados
    * @param {string} accessToken - Token de acceso de Asana
+   * @param {string} workspaceGid - GID del workspace de Asana
    * @param {string[]} excludedGids - Lista de GIDs ya registrados que se deben excluir
    * @returns {Promise<Array<{gid: string, name: string, email: string}>>} Lista de usuarios disponibles
    */
   async getWorkspaceUsers(
     accessToken: string,
+    workspaceGid: string,
     excludedGids: string[] = []
   ): Promise<Array<{ gid: string; name: string; email: string }>> {
     try {
@@ -84,7 +85,7 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
           'Content-Type': 'application/json'
         },
         params: {
-          workspace: Env.get('ASANA_WORKSPACE_ID'),
+          workspace: workspaceGid,
           optFields: 'gid,name,email'
         }
       })

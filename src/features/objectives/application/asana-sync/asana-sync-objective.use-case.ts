@@ -1,27 +1,37 @@
-import type { AsanaTokenRepositoryInterface } from '../../../asana/domain/interfaces/asana-token-repository.interface.js'
+import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { AsanaObjectiveServiceInterface } from '../../../asana/domain/interfaces/asana-objective-service.interface.js'
-import type { ReadObjectivePort, UpdateObjectivePort } from '../../domain/ports/objective.ports.js'
 import type { ProjectRepositoryPort } from '../../../projects/domain/ports/project.port.js'
+import type { ReadObjectivePort, UpdateObjectivePort } from '../../domain/ports/objective.ports.js'
 import axios from 'axios'
 
 /**
- * Caso de uso para la sincronización de objetivos con Asana
- * Maneja la lógica de negocio para crear o actualizar objetivos/epics en Asana
+ * Caso de uso para sincronizar objetivos con Asana
+ * Maneja la lógica de negocio para sincronizar objetivos de un proyecto con Asana
  */
 export class AsanaSyncObjectiveUseCase {
+  private readonly asanaTokenService: AsanaTokenServiceInterface
+  private readonly asanaObjectiveService: AsanaObjectiveServiceInterface
+  private readonly projectRepository: ProjectRepositoryPort
+  private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+
   /**
    * Constructor del caso de uso
-   * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos
-   * @param {AsanaTokenRepositoryInterface} asanaTokenRepository - Repositorio de tokens de Asana
+   * @param {AsanaTokenServiceInterface} asanaTokenService - Servicio de tokens de Asana
    * @param {AsanaObjectiveServiceInterface} asanaObjectiveService - Servicio de objetivos de Asana
+   * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos
    * @param {ReadObjectivePort & UpdateObjectivePort} objectiveRepository - Repositorio de objetivos
    */
   constructor(
-    private readonly projectRepository: ProjectRepositoryPort,
-    private readonly asanaTokenRepository: AsanaTokenRepositoryInterface,
-    private readonly asanaObjectiveService: AsanaObjectiveServiceInterface,
-    private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
-  ) {}
+    asanaTokenService: AsanaTokenServiceInterface,
+    asanaObjectiveService: AsanaObjectiveServiceInterface,
+    projectRepository: ProjectRepositoryPort,
+    objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+  ) {
+    this.asanaTokenService = asanaTokenService
+    this.asanaObjectiveService = asanaObjectiveService
+    this.projectRepository = projectRepository
+    this.objectiveRepository = objectiveRepository
+  }
 
   /**
    * Sincroniza los objetivos de un proyecto con Asana
@@ -32,11 +42,8 @@ export class AsanaSyncObjectiveUseCase {
    * @throws {Error} Si el proyecto no existe o no tiene GID de Asana
    */
   async execute(projectId: number, userId: number): Promise<void> {
-    // Obtener el token de Asana del usuario
-    const asanaToken = await this.asanaTokenRepository.findByUserId(userId)
-    if (!asanaToken) {
-      throw new Error('No se encontró un token de Asana para este usuario')
-    }
+    // Obtener un token válido (se refresca automáticamente si es necesario)
+    const accessToken = await this.asanaTokenService.getValidToken(userId)
 
     // Obtener el proyecto
     const project = await this.projectRepository.findById(projectId)
@@ -57,10 +64,10 @@ export class AsanaSyncObjectiveUseCase {
     }
 
     // Obtener el GID del usuario de Asana
-    const userGid = await this.getUserAsanaGid(asanaToken.accessToken)
+    const userGid = await this.getUserAsanaGid(accessToken)
 
     // Sincronizar objetivos del proyecto
-    await this.syncProjectObjectives(projectId, project.projectGid, asanaToken.accessToken, userGid)
+    await this.syncProjectObjectives(projectId, project.projectGid, accessToken, userGid)
   }
 
   /**

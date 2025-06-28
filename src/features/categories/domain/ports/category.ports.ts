@@ -1,4 +1,4 @@
-import { Category } from '../interfaces/category.interface.js'
+import { Category, CategoryFilters } from '../interfaces/category.interface.js'
 
 /**
  * Puerto para la creación de categorías
@@ -11,7 +11,7 @@ export interface CreateCategoryPort {
  * Puerto para la lectura de categorías
  */
 export interface ReadCategoryPort {
-  findAll(filters?: Category): Promise<Category[]>
+  findAll(filters?: CategoryFilters): Promise<Category[]>
   findById(id: number): Promise<Category | null>
 }
 

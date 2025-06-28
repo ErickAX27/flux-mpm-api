@@ -23,11 +23,13 @@ export interface AsanaAccountServiceInterface {
   /**
    * Obtiene todos los usuarios del workspace de Asana, excluyendo los GIDs ya registrados
    * @param {string} accessToken - Token de acceso de Asana
+   * @param {string} workspaceGid - GID del workspace de Asana
    * @param {string[]} excludedGids - Lista de GIDs ya registrados que se deben excluir
    * @returns {Promise<Array<{gid: string, name: string, email: string}>>} Lista de usuarios disponibles
    */
   getWorkspaceUsers(
     accessToken: string,
+    workspaceGid: string,
     excludedGids?: string[]
   ): Promise<Array<{ gid: string; name: string; email: string }>>
 }

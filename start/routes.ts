@@ -40,6 +40,16 @@ const deleteCategoryController = (): Promise<
   typeof import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
 > => import('../src/features/categories/infrastructure/controllers/delete-category.controller.js')
 
+const createWorkspaceController = (): Promise<
+  typeof import('../src/features/workspaces/infrastructure/controllers/create-workspace.controller.js')
+> => import('../src/features/workspaces/infrastructure/controllers/create-workspace.controller.js')
+const readWorkspaceController = (): Promise<
+  typeof import('../src/features/workspaces/infrastructure/controllers/read-workspace.controller.js')
+> => import('../src/features/workspaces/infrastructure/controllers/read-workspace.controller.js')
+const deleteWorkspaceController = (): Promise<
+  typeof import('../src/features/workspaces/infrastructure/controllers/delete-workspace.controller.js')
+> => import('../src/features/workspaces/infrastructure/controllers/delete-workspace.controller.js')
+
 const createDeveloperController = (): Promise<
   typeof import('../src/features/developers/infrastructure/controllers/create-developer.controller.js')
 > => import('../src/features/developers/infrastructure/controllers/create-developer.controller.js')
@@ -99,6 +109,10 @@ const asanaLoginController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 
+const getWorkspacesController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
+
 router.get('/api-docs', middleware.swagger)
 router.get('/api-docs.json', () => {
   return swaggerSpec
@@ -145,6 +159,17 @@ router
   .prefix('api/v1/categories')
   .use(middleware.auth())
 
+// Rutas de workspaces
+router
+  .group(() => {
+    router.get('/', [readWorkspaceController, 'index'])
+    router.get('/:id', [readWorkspaceController, 'show']).where('id', '^[0-9]+$')
+    router.post('/', [createWorkspaceController, 'handle'])
+    router.delete('/:id', [deleteWorkspaceController, 'handle']).where('id', '^[0-9]+$')
+  })
+  .prefix('api/v1/workspaces')
+  .use(middleware.auth())
+
 // Rutas de desarrolladores
 router
   .group(() => {
@@ -153,9 +178,17 @@ router
     router.post('/', [createDeveloperController, 'handle'])
     router.put('/:id', [updateDeveloperController, 'handle']).where('id', '^[0-9]+$')
     router.delete('/:id', [deleteDeveloperController, 'handle']).where('id', '^[0-9]+$')
-    router.get('/asana-workspace-users', [asanaWorkspaceUsersController, 'getWorkspaceUsers'])
+    router
+      .get('/workspace/:workspaceId/asana-workspace-users', [
+        asanaWorkspaceUsersController,
+        'getWorkspaceUsers'
+      ])
+      .where('workspaceId', '^[0-9]+$')
     router
       .post('/:developerId/asana-assign-gid', [asanaWorkspaceUsersController, 'assignGid'])
+      .where('developerId', '^[0-9]+$')
+    router
+      .delete('/:developerId/asana-gid', [asanaWorkspaceUsersController, 'clearAsanaGid'])
       .where('developerId', '^[0-9]+$')
   })
   .prefix('api/v1/developers')
@@ -194,6 +227,8 @@ router
   .get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
   .where('userId', '^[0-9]+$')
 router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
+
+router.get('api/v1/asana/workspaces', [getWorkspacesController, 'handle']).use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {

@@ -1,53 +1,45 @@
-import type { AsanaTokenRepositoryInterface } from '../../../asana/domain/interfaces/asana-token-repository.interface.js'
+import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { AsanaAccountServiceInterface } from '../../../asana/domain/interfaces/asana-account-service.interface.js'
 import type { ReadDeveloperPort } from '../../domain/ports/developer.ports.js'
 
 /**
  * Caso de uso para obtener usuarios del workspace de Asana
- * Maneja la lógica de negocio para obtener usuarios disponibles excluyendo los ya registrados
+ * Maneja la lógica de negocio para obtener todos los usuarios disponibles de un workspace
  */
 export class AsanaGetWorkspaceUsersUseCase {
+  private readonly asanaTokenService: AsanaTokenServiceInterface
+  private readonly asanaAccountService: AsanaAccountServiceInterface
+  private readonly developerRepository: ReadDeveloperPort
+
   /**
    * Constructor del caso de uso
-   * @param {AsanaTokenRepositoryInterface} asanaTokenRepository - Repositorio de tokens de Asana
+   * @param {AsanaTokenServiceInterface} asanaTokenService - Servicio de tokens de Asana
    * @param {AsanaAccountServiceInterface} asanaAccountService - Servicio de cuentas de Asana
    * @param {ReadDeveloperPort} developerRepository - Repositorio de desarrolladores
    */
   constructor(
-    private readonly asanaTokenRepository: AsanaTokenRepositoryInterface,
-    private readonly asanaAccountService: AsanaAccountServiceInterface,
-    private readonly developerRepository: ReadDeveloperPort
-  ) {}
-
-  /**
-   * Verifica si un token de Asana está expirado.
-   * @param expiresAt Fecha de expiración del token
-   * @returns true si el token está expirado, false en caso contrario
-   * @private
-   */
-  private isTokenExpired(expiresAt: string): boolean {
-    const expirationDate = new Date(expiresAt)
-    const currentDate = new Date()
-    return currentDate >= expirationDate
+    asanaTokenService: AsanaTokenServiceInterface,
+    asanaAccountService: AsanaAccountServiceInterface,
+    developerRepository: ReadDeveloperPort
+  ) {
+    this.asanaTokenService = asanaTokenService
+    this.asanaAccountService = asanaAccountService
+    this.developerRepository = developerRepository
   }
 
   /**
    * Obtiene todos los usuarios del workspace de Asana, excluyendo los ya registrados
    * @param {number} userId - ID del usuario autenticado (para obtener el token de Asana)
+   * @param {string} workspaceGid - GID del workspace de Asana
    * @returns {Promise<Array<{gid: string, name: string, email: string}>>} Lista de usuarios disponibles
    * @throws {Error} Si el token de Asana está expirado o no existe
    */
-  async execute(userId: number): Promise<Array<{ gid: string; name: string; email: string }>> {
-    // Obtener el token de Asana del usuario
-    const asanaToken = await this.asanaTokenRepository.findByUserId(userId)
-    if (!asanaToken) {
-      throw new Error('No se encontró un token de Asana para este usuario')
-    }
-
-    // Verificar si el token está expirado
-    if (this.isTokenExpired(asanaToken.expiresAt)) {
-      throw new Error('El token de Asana ha expirado. Por favor, refresque su sesión de Asana')
-    }
+  async execute(
+    userId: number,
+    workspaceGid: string
+  ): Promise<Array<{ gid: string; name: string; email: string }>> {
+    // Obtener un token válido (se refresca automáticamente si es necesario)
+    const accessToken = await this.asanaTokenService.getValidToken(userId)
 
     // Obtener todos los desarrolladores para extraer los GIDs ya registrados
     const developers = await this.developerRepository.findAll()
@@ -56,6 +48,6 @@ export class AsanaGetWorkspaceUsersUseCase {
       .filter((gid): gid is string => gid !== null && gid !== undefined)
 
     // Obtener usuarios del workspace excluyendo los ya registrados
-    return await this.asanaAccountService.getWorkspaceUsers(asanaToken.accessToken, excludedGids)
+    return await this.asanaAccountService.getWorkspaceUsers(accessToken, workspaceGid, excludedGids)
   }
 }

@@ -7,10 +7,23 @@ export interface Developer {
   id?: number
   personId?: number
   developmentCategoryId: number
-  asanaId: string
   asanaAccountGid?: string | null
   gitlabId: string
+  workspaceId?: number
+  workspace?: {
+    id: number
+    name: string
+    workspaceGid: string
+    userId: number
+  }
   deleteAt?: DateTime | null
   createdAt?: DateTime
   updatedAt?: DateTime
+}
+
+/**
+ * Interfaz para filtros de búsqueda de desarrolladores
+ */
+export interface DeveloperFilters {
+  workspaceId?: number
 }

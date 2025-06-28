@@ -1,5 +1,5 @@
 import { ReadDeveloperPort } from '../../domain/ports/developer.ports.js'
-import { Developer } from '../../domain/interfaces/developer.interface.js'
+import { Developer, DeveloperFilters } from '../../domain/interfaces/developer.interface.js'
 
 /**
  * Caso de uso para la lectura de desarrolladores
@@ -17,10 +17,11 @@ export class ReadDeveloperUseCase {
 
   /**
    * Ejecuta el caso de uso para obtener todos los desarrolladores activos
+   * @param filters - Filtros opcionales para la búsqueda
    * @returns Promise<Developer[]> - Lista de desarrolladores no eliminados
    */
-  async findAll(): Promise<Developer[]> {
-    const developers = await this.developerRepository.findAll()
+  async findAll(filters?: DeveloperFilters): Promise<Developer[]> {
+    const developers = await this.developerRepository.findAll(filters)
     return developers.filter((developer) => !developer.deleteAt)
   }
 

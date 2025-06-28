@@ -1,4 +1,4 @@
-import { Developer } from '../../domain/interfaces/developer.interface.js'
+import { Developer, DeveloperFilters } from '../../domain/interfaces/developer.interface.js'
 import { ReadDeveloperPort, UpdateDeveloperPort } from '../../domain/ports/developer.ports.js'
 import DeveloperModel from '#models/developer'
 
@@ -9,10 +9,17 @@ import DeveloperModel from '#models/developer'
 export class AsanaSyncDeveloperRepository implements ReadDeveloperPort, UpdateDeveloperPort {
   /**
    * Obtiene todos los desarrolladores activos
+   * @param filters - Filtros opcionales para la búsqueda
    * @returns {Promise<Developer[]>} Lista de desarrolladores activos
    */
-  async findAll(): Promise<Developer[]> {
-    return await DeveloperModel.query().whereNull('deleted_at')
+  async findAll(filters?: DeveloperFilters): Promise<Developer[]> {
+    const query = DeveloperModel.query().whereNull('deleted_at').preload('workspace')
+
+    if (filters?.workspaceId) {
+      query.where('workspaceId', filters.workspaceId)
+    }
+
+    return await query
   }
 
   /**
@@ -21,23 +28,24 @@ export class AsanaSyncDeveloperRepository implements ReadDeveloperPort, UpdateDe
    * @returns {Promise<Developer | null>} Desarrollador encontrado o null si no existe o está eliminado
    */
   async findById(id: number): Promise<Developer | null> {
-    return await DeveloperModel.query().where('id', id).whereNull('deleted_at').first()
+    return await DeveloperModel.query()
+      .where('id', id)
+      .whereNull('deleted_at')
+      .preload('workspace')
+      .first()
   }
 
   /**
    * Actualiza un desarrollador existente
    * @param {number} id - ID del desarrollador a actualizar
-   * @param {Partial<Developer>} developer - Datos actualizados del desarrollador
+   * @param {Partial<Developer>} developerData - Datos actualizados del desarrollador
    * @returns {Promise<Developer>} Desarrollador actualizado
-   * @throws {Error} Si el desarrollador no existe o está eliminado
    */
-  async update(id: number, developer: Partial<Developer>): Promise<Developer> {
-    const existingDeveloper = await DeveloperModel.query()
-      .where('id', id)
-      .whereNull('deleted_at')
-      .firstOrFail()
-
-    return await existingDeveloper.merge(developer).save()
+  async update(id: number, developerData: Partial<Developer>): Promise<Developer> {
+    const developer = await DeveloperModel.findOrFail(id)
+    developer.merge(developerData)
+    await developer.save()
+    return developer
   }
 
   /**

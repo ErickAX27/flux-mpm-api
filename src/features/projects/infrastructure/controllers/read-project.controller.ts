@@ -29,7 +29,7 @@ export default class ReadProjectController {
    *     tags:
    *       - Projects
    *     summary: Obtener todos los proyectos
-   *     description: Retorna una lista de todos los proyectos. Permite filtrar por estado y otros parámetros.
+   *     description: Retorna una lista de todos los proyectos. Permite filtrar por estado, workspaceId y otros parámetros.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -40,6 +40,12 @@ export default class ReadProjectController {
    *           enum: [analysis, active, pause, finished, cancelled]
    *         description: Filtrar proyectos por estado
    *         example: "active"
+   *       - in: query
+   *         name: workspaceId
+   *         schema:
+   *           type: number
+   *         description: Filtrar proyectos por ID del workspace
+   *         example: 1
    *       - in: query
    *         name: personId
    *         schema:
@@ -92,6 +98,10 @@ export default class ReadProjectController {
    *                     type: number
    *                     description: ID del usuario que creó el proyecto
    *                     example: 1
+   *                   workspaceId:
+   *                     type: number
+   *                     description: ID del workspace del proyecto
+   *                     example: 1
    *                   createdAt:
    *                     type: string
    *                     format: date-time
@@ -115,7 +125,11 @@ export default class ReadProjectController {
    */
   async index(httpContext: HttpContext): Promise<void> {
     try {
-      const filters = httpContext.request.qs()
+      const queryParams = httpContext.request.qs()
+      const filters = {
+        status: queryParams.status,
+        workspaceId: queryParams.workspaceId ? Number(queryParams.workspaceId) : undefined
+      }
       const projects = await this.readProjectUseCase.findAll(filters)
       httpContext.response.ok(projects)
     } catch (error) {

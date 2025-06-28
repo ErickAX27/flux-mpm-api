@@ -15,8 +15,16 @@ export interface Project {
   userId: number
   categoryId: number
   projectGid?: string | null
+  workspaceId: number
+  workspace?: {
+    id: number
+    name: string
+    workspaceGid: string
+    userId: number
+  }
 }
 
 export interface ProjectFilters {
   status?: 'analysis' | 'active' | 'pause' | 'finished' | 'cancelled'
+  workspaceId?: number
 }

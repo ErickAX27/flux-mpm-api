@@ -1,34 +1,46 @@
-import { Project } from '../../domain/interfaces/project.interface.js'
-import { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
-import type { AsanaTokenRepositoryInterface } from '../../../asana/domain/interfaces/asana-token-repository.interface.js'
+import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { AsanaProjectServiceInterface } from '../../../asana/domain/interfaces/asana-project-service.interface.js'
 import type { AsanaObjectiveServiceInterface } from '../../../asana/domain/interfaces/asana-objective-service.interface.js'
+import type { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import type {
   ReadObjectivePort,
   UpdateObjectivePort
 } from '../../../objectives/domain/ports/objective.ports.js'
+import type { Project } from '../../domain/interfaces/project.interface.js'
 import axios from 'axios'
 
 /**
- * Caso de uso para la sincronización de proyectos con Asana
- * Maneja la lógica de negocio para crear o actualizar proyectos y objetivos en Asana
+ * Caso de uso para sincronizar proyectos con Asana
+ * Maneja la lógica de negocio para crear o actualizar proyectos en Asana
  */
 export class AsanaSyncUseCase {
+  private readonly asanaTokenService: AsanaTokenServiceInterface
+  private readonly asanaProjectService: AsanaProjectServiceInterface
+  private readonly asanaObjectiveService: AsanaObjectiveServiceInterface
+  private readonly projectRepository: ProjectRepositoryPort
+  private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+
   /**
    * Constructor del caso de uso
-   * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos para realizar operaciones de base de datos
-   * @param {AsanaTokenRepositoryInterface} asanaTokenRepository - Repositorio de tokens de Asana
+   * @param {AsanaTokenServiceInterface} asanaTokenService - Servicio de tokens de Asana
    * @param {AsanaProjectServiceInterface} asanaProjectService - Servicio de proyectos de Asana
    * @param {AsanaObjectiveServiceInterface} asanaObjectiveService - Servicio de objetivos de Asana
+   * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos
    * @param {ReadObjectivePort & UpdateObjectivePort} objectiveRepository - Repositorio de objetivos
    */
   constructor(
-    private readonly projectRepository: ProjectRepositoryPort,
-    private readonly asanaTokenRepository: AsanaTokenRepositoryInterface,
-    private readonly asanaProjectService: AsanaProjectServiceInterface,
-    private readonly asanaObjectiveService: AsanaObjectiveServiceInterface,
-    private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
-  ) {}
+    asanaTokenService: AsanaTokenServiceInterface,
+    asanaProjectService: AsanaProjectServiceInterface,
+    asanaObjectiveService: AsanaObjectiveServiceInterface,
+    projectRepository: ProjectRepositoryPort,
+    objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+  ) {
+    this.asanaTokenService = asanaTokenService
+    this.asanaProjectService = asanaProjectService
+    this.asanaObjectiveService = asanaObjectiveService
+    this.projectRepository = projectRepository
+    this.objectiveRepository = objectiveRepository
+  }
 
   /**
    * Sincroniza un proyecto con Asana, incluyendo sus objetivos
@@ -39,18 +51,10 @@ export class AsanaSyncUseCase {
    * @throws {Error} Si el proyecto no existe
    */
   async execute(projectId: number, userId: number): Promise<Project> {
-    // Obtener el token de Asana del usuario
-    const asanaToken = await this.asanaTokenRepository.findByUserId(userId)
-    if (!asanaToken) {
-      throw new Error('No se encontró un token de Asana para este usuario')
-    }
+    // Obtener un token válido (se refresca automáticamente si es necesario)
+    const accessToken = await this.asanaTokenService.getValidToken(userId)
 
-    // Verificar si el token está expirado
-    if (this.asanaProjectService.isTokenExpired(asanaToken.expiresAt)) {
-      throw new Error('El token de Asana ha expirado. Por favor, refresque su sesión de Asana')
-    }
-
-    // Obtener el proyecto
+    // Obtener el proyecto con su workspace
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new Error('Proyecto no encontrado')
@@ -61,18 +65,23 @@ export class AsanaSyncUseCase {
       throw new Error('No tiene permisos para sincronizar este proyecto')
     }
 
-    // Obtener el GID del usuario de Asana
-    const userGid = await this.getUserAsanaGid(asanaToken.accessToken)
+    // Verificar que el proyecto tiene un workspace asignado
+    if (!project.workspace) {
+      throw new Error('El proyecto no tiene un workspace de Asana asignado')
+    }
 
-    // Obtener el workspace ID del servicio
-    const workspaceId = this.asanaProjectService.getWorkspaceId()
+    // Obtener el GID del usuario de Asana
+    const userGid = await this.getUserAsanaGid(accessToken)
+
+    // Obtener el workspace GID del workspace del proyecto
+    const workspaceGid = project.workspace.workspaceGid
 
     let projectGid: string
 
     // Si el proyecto ya tiene un GID, actualizarlo en Asana
     if (project.projectGid) {
       projectGid = await this.asanaProjectService.updateProject(
-        asanaToken.accessToken,
+        accessToken,
         project.projectGid,
         project.name,
         project.description || ''
@@ -80,10 +89,10 @@ export class AsanaSyncUseCase {
     } else {
       // Si no tiene GID, crear un nuevo proyecto en Asana
       projectGid = await this.asanaProjectService.createProject(
-        asanaToken.accessToken,
+        accessToken,
         project.name,
         project.description || '',
-        workspaceId
+        workspaceGid
       )
     }
 
@@ -93,7 +102,7 @@ export class AsanaSyncUseCase {
     })
 
     // Sincronizar objetivos del proyecto
-    await this.syncProjectObjectives(projectId, projectGid, asanaToken.accessToken, userGid)
+    await this.syncProjectObjectives(projectId, projectGid, accessToken, userGid)
 
     return updatedProject
   }

@@ -29,9 +29,16 @@ export default class ReadDeveloperController {
    *     tags:
    *       - Developers
    *     summary: Obtener todos los desarrolladores
-   *     description: Retorna una lista de todos los desarrolladores activos
+   *     description: Retorna una lista de todos los desarrolladores activos. Permite filtrar por workspaceId.
    *     security:
    *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: workspaceId
+   *         schema:
+   *           type: number
+   *         description: Filtrar desarrolladores por ID del workspace
+   *         example: 1
    *     responses:
    *       200:
    *         description: Lista de desarrolladores obtenida exitosamente
@@ -48,15 +55,19 @@ export default class ReadDeveloperController {
    *                   personId:
    *                     type: number
    *                     example: 1
-   *                   level:
-   *                     type: string
-   *                     example: "SDL1"
-   *                   asanaId:
+   *                   developmentCategoryId:
+   *                     type: number
+   *                     example: 1
+   *                   asanaAccountGid:
    *                     type: string
    *                     example: "123456789"
    *                   gitlabId:
    *                     type: string
    *                     example: "987654321"
+   *                   workspaceId:
+   *                     type: number
+   *                     description: ID del workspace del desarrollador
+   *                     example: 1
    *                   createdAt:
    *                     type: string
    *                     format: date-time
@@ -74,7 +85,11 @@ export default class ReadDeveloperController {
    */
   async index(httpContext: HttpContext): Promise<void> {
     try {
-      const developers = await this.readDeveloperUseCase.findAll()
+      const queryParams = httpContext.request.qs()
+      const filters = {
+        workspaceId: queryParams.workspaceId ? Number(queryParams.workspaceId) : undefined
+      }
+      const developers = await this.readDeveloperUseCase.findAll(filters)
       httpContext.response.ok(developers)
     } catch (error) {
       httpContext.response.badRequest({ error: error.message })

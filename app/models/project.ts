@@ -6,6 +6,7 @@ import User from './user.js'
 import Category from './category.js'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
+import AsanaWorkspace from './asana_workspace.js'
 
 export default class Project extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -29,6 +30,9 @@ export default class Project extends compose(BaseModel, SoftDeletes) {
   @column()
   declare categoryId: number
 
+  @column()
+  declare workspaceId: number
+
   @belongsTo(() => Category)
   declare category: BelongsTo<typeof Category>
 
@@ -37,6 +41,11 @@ export default class Project extends compose(BaseModel, SoftDeletes) {
 
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
+
+  @belongsTo(() => AsanaWorkspace, {
+    foreignKey: 'workspaceId'
+  })
+  declare workspace: BelongsTo<typeof AsanaWorkspace>
 
   @column()
   declare code: string

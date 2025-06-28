@@ -29,9 +29,16 @@ export default class ReadCategoryController {
    *     tags:
    *       - Categories
    *     summary: Obtener todas las categorías
-   *     description: Retorna una lista de todas las categorías
+   *     description: Retorna una lista de todas las categorías. Permite filtrar por workspaceId.
    *     security:
    *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: workspaceId
+   *         schema:
+   *           type: number
+   *         description: Filtrar categorías por ID del workspace
+   *         example: 1
    *     responses:
    *       200:
    *         description: Lista de categorías obtenida exitosamente
@@ -54,6 +61,10 @@ export default class ReadCategoryController {
    *                   code:
    *                     type: string
    *                     example: "CAT001"
+   *                   workspaceId:
+   *                     type: number
+   *                     description: ID del workspace de la categoría
+   *                     example: 1
    *                   createdAt:
    *                     type: string
    *                     format: date-time
@@ -71,7 +82,11 @@ export default class ReadCategoryController {
    */
   async index(httpContext: HttpContext): Promise<void> {
     try {
-      const categories = await this.readCategoryUseCase.findAll()
+      const queryParams = httpContext.request.qs()
+      const filters = {
+        workspaceId: queryParams.workspaceId ? Number(queryParams.workspaceId) : undefined
+      }
+      const categories = await this.readCategoryUseCase.findAll(filters)
       httpContext.response.ok(categories)
     } catch (error) {
       httpContext.response.badRequest({ error: error.message })

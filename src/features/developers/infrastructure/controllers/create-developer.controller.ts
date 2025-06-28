@@ -115,8 +115,8 @@ export default class CreateDeveloperController {
       const developer: Developer = {
         personId: payload.personId,
         developmentCategoryId: payload.developmentCategoryId,
-        asanaId: payload.asanaId,
-        gitlabId: payload.gitlabId
+        gitlabId: payload.gitlabId,
+        workspaceId: payload.workspaceId
       }
 
       const newDeveloper = await this.createDeveloperUseCase.execute(developer)

@@ -4,6 +4,7 @@ import Person from './person.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
+import AsanaWorkspace from './asana_workspace.js'
 
 export default class Developer extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -16,13 +17,13 @@ export default class Developer extends compose(BaseModel, SoftDeletes) {
   declare developmentCategoryId: number
 
   @column()
-  declare asanaId: string
-
-  @column()
   declare asanaAccountGid: string | null
 
   @column()
   declare gitlabId: string
+
+  @column()
+  declare workspaceId: number
 
   @column.dateTime()
   declare deletedAt: DateTime | null
@@ -35,6 +36,11 @@ export default class Developer extends compose(BaseModel, SoftDeletes) {
 
   @belongsTo(() => Person)
   declare person: BelongsTo<typeof Person>
+
+  @belongsTo(() => AsanaWorkspace, {
+    foreignKey: 'workspaceId'
+  })
+  declare workspace: BelongsTo<typeof AsanaWorkspace>
 
   static softDelete = true
 }

@@ -18,6 +18,10 @@ export class ProjectRepository implements ProjectRepositoryPort {
       query.where('status', filters.status)
     }
 
+    if (filters?.workspaceId) {
+      query.where('workspaceId', filters.workspaceId)
+    }
+
     return await query
   }
 

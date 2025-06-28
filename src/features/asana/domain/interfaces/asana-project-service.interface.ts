@@ -39,11 +39,4 @@ export interface AsanaProjectServiceInterface {
    * @returns true si el token está expirado, false en caso contrario
    */
   isTokenExpired(expiresAt: string): boolean
-
-  /**
-   * Obtiene el workspace ID configurado en las variables de entorno.
-   * @returns Workspace ID de Asana
-   * @throws Error si no está configurado
-   */
-  getWorkspaceId(): string
 }

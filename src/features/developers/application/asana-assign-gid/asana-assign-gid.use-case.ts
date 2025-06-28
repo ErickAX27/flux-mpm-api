@@ -1,4 +1,4 @@
-import type { AsanaTokenRepositoryInterface } from '../../../asana/domain/interfaces/asana-token-repository.interface.js'
+import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { ReadDeveloperPort, UpdateDeveloperPort } from '../../domain/ports/developer.ports.js'
 import axios from 'axios'
 
@@ -7,26 +7,18 @@ import axios from 'axios'
  * Maneja la lógica de negocio para asignar un GID específico a un desarrollador
  */
 export class AsanaAssignGidUseCase {
+  private readonly asanaTokenService: AsanaTokenServiceInterface
+
   /**
    * Constructor del caso de uso
-   * @param {AsanaTokenRepositoryInterface} asanaTokenRepository - Repositorio de tokens de Asana
+   * @param {AsanaTokenServiceInterface} asanaTokenService - Servicio de tokens de Asana
    * @param {ReadDeveloperPort & UpdateDeveloperPort} developerRepository - Repositorio de desarrolladores
    */
   constructor(
-    private readonly asanaTokenRepository: AsanaTokenRepositoryInterface,
+    asanaTokenService: AsanaTokenServiceInterface,
     private readonly developerRepository: ReadDeveloperPort & UpdateDeveloperPort
-  ) {}
-
-  /**
-   * Verifica si un token de Asana está expirado.
-   * @param expiresAt Fecha de expiración del token
-   * @returns true si el token está expirado, false en caso contrario
-   * @private
-   */
-  private isTokenExpired(expiresAt: string): boolean {
-    const expirationDate = new Date(expiresAt)
-    const currentDate = new Date()
-    return currentDate >= expirationDate
+  ) {
+    this.asanaTokenService = asanaTokenService
   }
 
   /**
@@ -40,16 +32,8 @@ export class AsanaAssignGidUseCase {
    * @throws {Error} Si el GID no es válido en Asana
    */
   async execute(developerId: number, asanaGid: string, userId: number): Promise<string> {
-    // Obtener el token de Asana del usuario
-    const asanaToken = await this.asanaTokenRepository.findByUserId(userId)
-    if (!asanaToken) {
-      throw new Error('No se encontró un token de Asana para este usuario')
-    }
-
-    // Verificar si el token está expirado
-    if (this.isTokenExpired(asanaToken.expiresAt)) {
-      throw new Error('El token de Asana ha expirado. Por favor, refresque su sesión de Asana')
-    }
+    // Obtener un token válido (se refresca automáticamente si es necesario)
+    const accessToken = await this.asanaTokenService.getValidToken(userId)
 
     // Obtener el desarrollador
     const developer = await this.developerRepository.findById(developerId)
@@ -58,7 +42,7 @@ export class AsanaAssignGidUseCase {
     }
 
     // Verificar que el GID existe en Asana
-    await this.verifyGidExists(asanaToken.accessToken, asanaGid)
+    await this.verifyGidExists(accessToken, asanaGid)
 
     // Verificar que el GID no esté ya asignado a otro desarrollador
     await this.verifyGidNotAssigned(asanaGid, developerId)

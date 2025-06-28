@@ -2,6 +2,7 @@ import { HttpContext } from '@adonisjs/core/http'
 import { AsanaSyncUseCase } from '../../application/asana-sync/asana-sync.use-case.js'
 import { ProjectRepository } from '../repositories/asana-sync.repository.js'
 import { AsanaTokenRepository } from '../../../asana/infrastructure/repositories/asana-token.repository.js'
+import { AsanaTokenService } from '../../../asana/infrastructure/services/asana-token.service.js'
 import { AsanaProjectService } from '../../../asana/infrastructure/services/asana-project.service.js'
 import { AsanaObjectiveService } from '../../../asana/infrastructure/services/asana-objective.service.js'
 import { AsanaSyncObjectiveRepository } from '../../../objectives/infrastructure/repositories/asana-sync-objective.repository.js'
@@ -12,7 +13,7 @@ import { AsanaSyncObjectiveRepository } from '../../../objectives/infrastructure
  */
 export default class AsanaSyncController {
   private readonly projectRepository: ProjectRepository
-  private readonly asanaTokenRepository: AsanaTokenRepository
+  private readonly asanaTokenService: AsanaTokenService
   private readonly asanaProjectService: AsanaProjectService
   private readonly asanaObjectiveService: AsanaObjectiveService
   private readonly objectiveRepository: AsanaSyncObjectiveRepository
@@ -24,15 +25,16 @@ export default class AsanaSyncController {
    */
   constructor() {
     this.projectRepository = new ProjectRepository()
-    this.asanaTokenRepository = new AsanaTokenRepository()
+    const asanaTokenRepository = new AsanaTokenRepository()
+    this.asanaTokenService = new AsanaTokenService(asanaTokenRepository)
     this.asanaProjectService = new AsanaProjectService()
     this.asanaObjectiveService = new AsanaObjectiveService()
     this.objectiveRepository = new AsanaSyncObjectiveRepository()
     this.asanaSyncUseCase = new AsanaSyncUseCase(
-      this.projectRepository,
-      this.asanaTokenRepository,
+      this.asanaTokenService,
       this.asanaProjectService,
       this.asanaObjectiveService,
+      this.projectRepository,
       this.objectiveRepository
     )
   }
@@ -171,7 +173,13 @@ export default class AsanaSyncController {
       const project = await this.asanaSyncUseCase.execute(projectId, user!.id)
       httpContext.response.ok(project)
     } catch (error) {
-      if (error.message.includes('token de Asana ha expirado')) {
+      if (error.message.includes('No se encontró un token de Asana')) {
+        return httpContext.response.status(403).send({
+          error: error.message
+        })
+      }
+
+      if (error.message.includes('no se pudo refrescar')) {
         return httpContext.response.status(403).send({
           error: error.message
         })
@@ -189,7 +197,7 @@ export default class AsanaSyncController {
         })
       }
 
-      if (error.message.includes('No se encontró un token de Asana')) {
+      if (error.message.includes('no tiene un workspace asignado')) {
         return httpContext.response.status(400).send({
           error: error.message
         })

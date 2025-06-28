@@ -1,5 +1,5 @@
 import { ReadCategoryPort } from '../../domain/ports/category.ports.js'
-import { Category } from '../../domain/interfaces/category.interface.js'
+import { Category, CategoryFilters } from '../../domain/interfaces/category.interface.js'
 import CategoryModel from '#models/category'
 
 /**
@@ -8,10 +8,17 @@ import CategoryModel from '#models/category'
 export class CategoryRepository implements ReadCategoryPort {
   /**
    * Obtiene todas las categorías
+   * @param filters - Filtros opcionales para la búsqueda
    * @returns Promise<Category[]> - Lista de categorías
    */
-  async findAll(): Promise<Category[]> {
-    return await CategoryModel.all()
+  async findAll(filters?: CategoryFilters): Promise<Category[]> {
+    const query = CategoryModel.query().whereNull('deleted_at')
+
+    if (filters?.workspaceId) {
+      query.where('workspaceId', filters.workspaceId)
+    }
+
+    return await query
   }
 
   /**

@@ -1,4 +1,4 @@
-import { Developer } from '../interfaces/developer.interface.js'
+import { Developer, DeveloperFilters } from '../interfaces/developer.interface.js'
 
 /**
  * Puerto para la creación de desarrolladores
@@ -11,7 +11,7 @@ export interface CreateDeveloperPort {
  * Puerto para la lectura de desarrolladores
  */
 export interface ReadDeveloperPort {
-  findAll(): Promise<Developer[]>
+  findAll(filters?: DeveloperFilters): Promise<Developer[]>
   findById(id: number): Promise<Developer | null>
 }
 

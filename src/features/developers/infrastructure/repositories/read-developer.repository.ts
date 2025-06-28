@@ -1,5 +1,5 @@
 import { ReadDeveloperPort } from '../../domain/ports/developer.ports.js'
-import { Developer } from '../../domain/interfaces/developer.interface.js'
+import { Developer, DeveloperFilters } from '../../domain/interfaces/developer.interface.js'
 import DeveloperModel from '#models/developer'
 
 /**
@@ -8,10 +8,17 @@ import DeveloperModel from '#models/developer'
 export class DeveloperRepository implements ReadDeveloperPort {
   /**
    * Obtiene todos los desarrolladores que no han sido eliminados
+   * @param filters - Filtros opcionales para la búsqueda
    * @returns Promise<Developer[]> - Lista de desarrolladores activos
    */
-  async findAll(): Promise<Developer[]> {
-    return await DeveloperModel.all()
+  async findAll(filters?: DeveloperFilters): Promise<Developer[]> {
+    const query = DeveloperModel.query().whereNull('deleted_at')
+
+    if (filters?.workspaceId) {
+      query.where('workspaceId', filters.workspaceId)
+    }
+
+    return await query
   }
 
   /**

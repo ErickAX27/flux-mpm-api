@@ -140,7 +140,8 @@ export default class CreateProjectController {
         status: payload.status,
         personId: payload.personId,
         userId: user!.id,
-        categoryId: payload.categoryId
+        categoryId: payload.categoryId,
+        workspaceId: payload.workspaceId
       }
       const project = await this.createProjectUseCase.execute(projecto)
       httpContext.response.created(project)
