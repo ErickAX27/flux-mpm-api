@@ -108,6 +108,10 @@ const asanaLoginController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 
+const getAsanaWorkspacesController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -225,6 +229,10 @@ router
   .get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
   .where('userId', '^[0-9]+$')
 router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
+
+router
+  .get('api/v1/asana-workspaces', [getAsanaWorkspacesController, 'handle'])
+  .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {

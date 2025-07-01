@@ -25,19 +25,13 @@ export class AsanaObjectiveService implements AsanaObjectiveServiceInterface {
     accessToken: string,
     projectGid: string,
     objectiveName: string,
-    objectiveDescription: string,
-    assigneeGid?: string
+    objectiveDescription: string
   ): Promise<string> {
     try {
       const taskData: Record<string, unknown> = {
         name: objectiveName,
         notes: objectiveDescription,
         projects: [projectGid]
-      }
-
-      // Si se proporciona un assignee, lo asignamos
-      if (assigneeGid) {
-        taskData.assignee = assigneeGid
       }
 
       const response = await axios.post(
