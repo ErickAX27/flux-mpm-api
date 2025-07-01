@@ -25,7 +25,6 @@ const asanaSyncController = (): Promise<
   typeof import('../src/features/projects/infrastructure/controllers/asana-sync.controller.js')
 > => import('../src/features/projects/infrastructure/controllers/asana-sync.controller.js')
 import { middleware } from './kernel.js'
-import { swaggerSpec } from '../config/swagger.js'
 
 const createCategoryController = (): Promise<
   typeof import('../src/features/categories/infrastructure/controllers/create-category.controller.js')
@@ -109,9 +108,12 @@ const asanaLoginController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/asana-login.controller.js')
 
-router.get('/api-docs', middleware.swagger)
-router.get('/api-docs.json', () => {
-  return swaggerSpec
+router.get('/api-docs', async ({ response }) => {
+  return response.redirect('/api-docs/index.html')
+})
+
+router.get('/swagger', async ({ response }) => {
+  return response.redirect('/api-docs/index.html')
 })
 
 // Rutas de autenticación

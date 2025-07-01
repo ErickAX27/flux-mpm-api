@@ -13,28 +13,32 @@ export class CategoryRepository implements CreateCategoryPort {
    */
   async create(category: Category): Promise<Category> {
     const categoryName = category.categoryName
-    const code = categoryName!
+    const letterPart = categoryName!
       .split(' ')
-      .filter((word) => word !== 'de' && word !== 'para' && word !== 'no')
+      .filter((word) => !['de', 'para', 'no'].includes(word.toLowerCase()))
       .map((word) => word[0].toUpperCase())
       .join('')
-    let newCode = `${code}001`
+      .substring(0, 6)
 
-    // Obtener códigos existentes de forma alternativa
+    let numericPart = '001'
+    let newCode = `${letterPart}${numericPart}`
+
     const existingCategories = await CategoryModel.query()
       .where('categoryName', categoryName!)
-      .whereNull('deletedAt') // Asegurarse de que no se incluyan categorías eliminadas
+      .where('workspaceId', category.workspaceId!)
+      .whereNull('deletedAt')
+      .andWhere('code', 'like', `${letterPart}%`)
       .exec()
 
-    const existingCodes = existingCategories.map((cat) => cat.code)
-
-    if (existingCodes.length > 0) {
-      const highestNumber = existingCodes.reduce((max: number, current: string) => {
-        const number = Number.parseInt(current.replace(code, ''), 10) || 0
-        return number > max ? number : max
+    if (existingCategories.length > 0) {
+      const highestNumber = existingCategories.reduce((max, cat) => {
+        const currentNumberStr = cat.code.slice(-3)
+        const currentNumber = Number.parseInt(currentNumberStr, 10)
+        return currentNumber > max ? currentNumber : max
       }, 0)
 
-      newCode = `${code}${(highestNumber + 1).toString().padStart(3, '0')}`
+      numericPart = (highestNumber + 1).toString().padStart(3, '0')
+      newCode = `${letterPart}${numericPart}`
     }
 
     category.code = newCode

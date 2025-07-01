@@ -25,7 +25,9 @@ server.errorHandler(() => import('#exceptions/handler'))
 server.use([
   () => import('#middleware/container_bindings_middleware'),
   () => import('#middleware/force_json_response_middleware'),
-  () => import('@adonisjs/cors/cors_middleware')
+  () => import('@adonisjs/cors/cors_middleware'),
+  () => import('#middleware/static_middleware'),
+  () => import('#middleware/swagger_middleware')
 ])
 
 /**
@@ -42,7 +44,7 @@ router.use([
  * the routes or the routes group.
  */
 export const middleware = router.named({
+  static: () => import('#middleware/static_middleware'),
   auth: () => import('#middleware/auth_middleware'),
-  roleCheck: () => import('#middleware/role_check_middleware'),
-  swagger: () => import('#middleware/swagger_middleware')
+  roleCheck: () => import('#middleware/role_check_middleware')
 })

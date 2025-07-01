@@ -8,8 +8,8 @@ window.onload = function () {
     deepLinking: true,
     presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
     plugins: [SwaggerUIBundle.plugins.DownloadUrl],
-    layout: 'StandaloneLayout'
+    layout: 'StandaloneLayout',
+    validatorUrl: null,
+    oauth2RedirectUrl: window.location.origin + '/api-docs/oauth2-redirect.html'
   })
-
-  //</editor-fold>
 }

@@ -17,48 +17,92 @@ export class ProjectRepository implements ProjectRepositoryPort {
    * @throws {Error} Si ya existe un proyecto con el mismo nombre
    */
   async create(project: Project): Promise<Project> {
-    const existingProject = await this.findByName(project.name)
+    // Buscar si existe un proyecto activo con el mismo nombre y workspace
+    const existingProject = await this.findByNameAndWorkspace(
+      project.name,
+      String(project.workspaceId)
+    )
     if (existingProject) {
-      throw new Error('Ya existe un proyecto con este nombre')
+      throw new Error('Ya existe un proyecto con este nombre en este workspace')
     }
     const token = await cuid()
-    const category = await Category.find(project.categoryId)
+    const category = await Category.find(Number(project.categoryId))
     // Verificar si la categoría existe
     if (!category) {
       throw new Error('Categoría no encontrada')
     }
-    const person = await Person.find(project.personId)
+    const person = await Person.find(Number(project.personId))
     // Verificar si la persona existe
     if (!person) {
       throw new Error('Persona no encontrado')
     }
 
+    // Contar cuántos proyectos (incluyendo eliminados) existen con ese nombre y workspace
+    const nameCount = await this.countProjectsByNameAndWorkspace(
+      project.name,
+      String(project.workspaceId)
+    )
+
     // Generar el código del proyecto
     const currentYear = new Date().getFullYear().toString().slice(-2)
     const nameCode = this.generateNameCode(project.name)
-    project.code = `${currentYear}${nameCode}${category!.code}` // Puedes ajustar los números si necesitas
+    // El número es nameCount + 1 (el nuevo)
+    const number = nameCount + 1
+    project.code = `${currentYear}${nameCode}${number}${category!.code}`
     project.uuid = token
     return await ProjectModel.create(project)
   }
 
   /**
-   * Genera un código único para el proyecto basado en su nombre
+   * Genera un código único para el proyecto basado en su nombre, excluyendo palabras separadoras
    * @param {string} projectName - Nombre del proyecto para generar el código
    * @returns {string} Código generado para el proyecto
    */
   private generateNameCode(projectName: string): string {
-    // Dividir el nombre en palabras y filtrar palabras vacías
-    const words = projectName.split(' ').filter((word) => word.length > 0)
+    // Palabras a excluir
+    const excludeWords = ['para', 'de', 'por', 'en', 'con', 'y', 'a', 'el', 'la', 'los', 'las']
+    // Dividir el nombre en palabras, filtrar vacías y palabras separadoras
+    const words = projectName
+      .split(' ')
+      .filter((word) => word.length > 0 && !excludeWords.includes(word.toLowerCase()))
     let code = ''
-
-    // Tomar la primera letra de cada palabra (en mayúscula)
     for (const word of words) {
       code += word[0].toUpperCase()
-      // Limitar a 10 caracteres máximo
       if (code.length >= 10) break
     }
-
     return code
+  }
+
+  /**
+   * Busca un proyecto activo por nombre y workspace
+   * @param {string} name - Nombre del proyecto
+   * @param {string} workspaceId - ID del workspace
+   * @returns {Promise<Project | null>} Proyecto encontrado o null si no existe o está eliminado
+   */
+  async findByNameAndWorkspace(name: string, workspaceId: string): Promise<Project | null> {
+    return await ProjectModel.query()
+      .where('name', name)
+      .where('workspace_id', workspaceId)
+      .whereNull('deleted_at')
+      .first()
+  }
+
+  /**
+   * Cuenta todos los proyectos (incluyendo eliminados) con el mismo nombre y workspace
+   * @param {string} name - Nombre del proyecto
+   * @param {string} workspaceId - ID del workspace
+   * @returns {Promise<number>} Número de proyectos encontrados
+   */
+  async countProjectsByNameAndWorkspace(name: string, workspaceId: string): Promise<number> {
+    return await ProjectModel.query()
+      .where('name', name)
+      .where('workspace_id', workspaceId)
+      // @ts-ignore
+      .withTrashed() //tengo que usar el decorador de ignorar el error de typescript porque no reconoce el método withTrashed pero si funciona es un error de la libreria
+      .count('* as total')
+      .then(
+        (result: { $extras: { total: number | string } }[]) => Number(result[0].$extras.total) || 0
+      )
   }
 
   /**

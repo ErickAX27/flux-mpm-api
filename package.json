@@ -83,6 +83,7 @@
     "luxon": "^3.6.1",
     "mysql2": "^3.14.1",
     "reflect-metadata": "^0.2.2",
+    "serve-static": "^2.2.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-dist": "^5.22.0",
     "swagger-ui-express": "^5.0.1"
