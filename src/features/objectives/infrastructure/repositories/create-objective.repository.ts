@@ -16,8 +16,25 @@ export class ObjectiveRepository implements CreateObjectivePort {
     // Buscar el proyecto para obtener su código
     const project = await ProjectModel.findOrFail(objectiveData.projectId)
 
-    // Crear el código concatenando el código del proyecto
-    const code = project.code
+    // Buscar todos los objetivos existentes para este proyecto
+    const objectives = await ObjectiveModel.query()
+      .where('project_id', Number(objectiveData.projectId))
+      .orderBy('code', 'desc')
+
+    // Determinar el siguiente número de objetivo
+    let nextNumber = 1
+    if (objectives.length > 0) {
+      // Buscar el mayor número OBJXX en el código
+      const lastObj = objectives[0]
+      const match = lastObj.code.match(/OBJ(\d+)$/)
+      if (match) {
+        nextNumber = Number.parseInt(match[1], 10) + 1
+      }
+    }
+    const objSuffix = `OBJ${nextNumber.toString().padStart(2, '0')}`
+
+    // Crear el código concatenando el código del proyecto y el sufijo OBJXX
+    const code = `${project.code}${objSuffix}`
 
     // Crear el objetivo con los campos requeridos
     const objective = await ObjectiveModel.create({
