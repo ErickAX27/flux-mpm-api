@@ -7,7 +7,8 @@ export const createProjectValidator = vine.compile(
     status: vine.enum(['analysis', 'active', 'pause', 'finished', 'cancelled']),
     personId: vine.number().min(1).max(100),
     categoryId: vine.number().min(1).max(100),
-    workspaceId: vine.number().min(1)
+    workspaceId: vine.number().min(1),
+    projectGid: vine.string().trim().minLength(1).maxLength(100).optional()
   })
 )
 export const updateProjectValidator = vine.compile(

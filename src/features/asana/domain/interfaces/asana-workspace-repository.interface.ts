@@ -6,6 +6,13 @@ import { DateTime } from 'luxon'
  */
 export interface AsanaWorkspaceRepositoryInterface {
   /**
+   * Busca un workspace por su ID local
+   * @param {number} id - ID del workspace
+   * @returns {Promise<AsanaWorkspace | null>} Workspace encontrado o null
+   */
+  findById(id: number): Promise<AsanaWorkspace | null>
+
+  /**
    * Encuentra un workspace por el GID de Asana
    * @param {string} workspaceGid - GID del workspace en Asana
    * @returns {Promise<AsanaWorkspace | null>} Workspace encontrado o null

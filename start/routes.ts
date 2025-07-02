@@ -112,6 +112,10 @@ const getAsanaWorkspacesController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/get-workspaces.controller.js')
 
+const getAsanaProjectsController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -232,6 +236,11 @@ router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
 
 router
   .get('api/v1/asana-workspaces', [getAsanaWorkspacesController, 'handle'])
+  .use(middleware.auth())
+
+router
+  .get('api/v1/asana/workspaces/:workspaceId/projects', [getAsanaProjectsController, 'handle'])
+  .where('workspaceId', '^[0-9]+$')
   .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {

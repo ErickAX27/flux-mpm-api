@@ -1,8 +1,35 @@
 /**
  * Interfaz para el servicio de proyectos de Asana.
- * Define los métodos necesarios para crear y actualizar proyectos en Asana.
+ * Define los métodos necesarios para crear, actualizar y obtener proyectos en Asana.
  */
 export interface AsanaProjectServiceInterface {
+  /**
+   * Obtiene todos los proyectos de un workspace específico en Asana.
+   * @param accessToken Token de acceso de Asana
+   * @param workspaceId ID del workspace de Asana
+   * @returns Promise con la lista de proyectos del workspace
+   */
+  getProjects(
+    accessToken: string,
+    workspaceId: string
+  ): Promise<
+    Array<{
+      gid: string
+      name: string
+      notes?: string
+      color?: string
+      archived: boolean
+      completed: boolean
+      dueDate?: string
+      startOn?: string
+      htmlNotes?: string
+      modifiedAt: string
+      taskCount: number
+      completedTaskCount: number
+      incompleteTaskCount: number
+    }>
+  >
+
   /**
    * Crea un nuevo proyecto en Asana.
    * @param accessToken Token de acceso de Asana
