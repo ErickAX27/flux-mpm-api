@@ -94,6 +94,7 @@ const options = {
     './src/features/people/infrastructure/controllers/*.ts',
     './src/features/asana/infrastructure/controllers/*.ts',
     './src/features/workspaces/infrastructure/controllers/*.ts',
+    './src/features/tasks/infrastructure/controllers/*.ts',
     './config/swagger.ts'
   ]
 }

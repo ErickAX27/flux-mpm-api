@@ -116,6 +116,19 @@ const getAsanaProjectsController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
 
+const createTaskController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/create-task.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/create-task.controller.js')
+const readTaskController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/read-task.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/read-task.controller.js')
+const updateTaskController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/update-task.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/update-task.controller.js')
+const deleteTaskController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/delete-task.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/delete-task.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -241,6 +254,18 @@ router
 router
   .get('api/v1/asana/workspaces/:workspaceId/projects', [getAsanaProjectsController, 'handle'])
   .where('workspaceId', '^[0-9]+$')
+  .use(middleware.auth())
+
+// Rutas de tareas
+router
+  .group(() => {
+    router.get('/', [readTaskController, 'index'])
+    router.get('/:id', [readTaskController, 'show']).where('id', '^[0-9]+$')
+    router.post('/', [createTaskController, 'handle'])
+    router.put('/:id', [updateTaskController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteTaskController, 'handle']).where('id', '^[0-9]+$')
+  })
+  .prefix('api/v1/tasks')
   .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
