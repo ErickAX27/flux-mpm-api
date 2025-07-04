@@ -48,5 +48,6 @@ export default await Env.create(new URL('../', import.meta.url), {
   ASANA_WORKSPACE_ID: Env.schema.string(),
   ASANA_TOKEN_SECRET: Env.schema.string(),
   ASANA_OAUTH_REDIRECT_URL: Env.schema.string.optional(),
-  ASANA_OAUTH_ERROR_REDIRECT_URL: Env.schema.string.optional()
+  ASANA_OAUTH_ERROR_REDIRECT_URL: Env.schema.string.optional(),
+  ASANA_WEBHOOK_LISTENER: Env.schema.string.optional()
 })

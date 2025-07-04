@@ -116,6 +116,19 @@ const getAsanaProjectsController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/get-projects.controller.js')
 
+// Rutas de Webhooks de Asana
+const createWebhookController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/create-webhook.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/create-webhook.controller.js')
+
+const webhookListenerController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/webhook-listener.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/webhook-listener.controller.js')
+
+const getAsanaLogsController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/get-asana-logs.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/get-asana-logs.controller.js')
+
 const createTaskController = (): Promise<
   typeof import('../src/features/tasks/infrastructure/controllers/create-task.controller.js')
 > => import('../src/features/tasks/infrastructure/controllers/create-task.controller.js')
@@ -267,6 +280,21 @@ router
   })
   .prefix('api/v1/tasks')
   .use(middleware.auth())
+
+// Rutas de webhooks de Asana
+router
+  .post('api/v1/asana/projects/:projectId/webhooks', [createWebhookController, 'handle'])
+  .where('projectId', '^[0-9]+$')
+  .use(middleware.auth())
+
+// Ruta para obtener logs de Asana
+router.get('api/v1/asana/logs', [getAsanaLogsController, 'handle']).use(middleware.auth())
+
+// Ruta para recibir webhooks de Asana (sin autenticación)
+router.post('webhooks/asana', [webhookListenerController, 'handle'])
+
+// Ruta de prueba para verificar que el webhook listener funciona
+router.get('webhooks/asana/test', [webhookListenerController, 'test'])
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {
