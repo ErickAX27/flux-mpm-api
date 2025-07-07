@@ -142,6 +142,10 @@ const deleteTaskController = (): Promise<
   typeof import('../src/features/tasks/infrastructure/controllers/delete-task.controller.js')
 > => import('../src/features/tasks/infrastructure/controllers/delete-task.controller.js')
 
+const asanaSyncTaskController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/asana-sync-task.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/asana-sync-task.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -255,6 +259,8 @@ router
 
 router.get('api/v1/development-categories', [developmentCategories, 'show'])
 
+router.get('api/v1/complexity-grades', [developmentCategories, 'complexityGrades'])
+
 router
   .get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
   .where('userId', '^[0-9]+$')
@@ -277,6 +283,9 @@ router
     router.post('/', [createTaskController, 'handle'])
     router.put('/:id', [updateTaskController, 'handle']).where('id', '^[0-9]+$')
     router.delete('/:id', [deleteTaskController, 'handle']).where('id', '^[0-9]+$')
+    router
+      .post('/:objectiveId/asana-sync', [asanaSyncTaskController, 'handle'])
+      .where('objectiveId', '^[0-9]+$')
   })
   .prefix('api/v1/tasks')
   .use(middleware.auth())

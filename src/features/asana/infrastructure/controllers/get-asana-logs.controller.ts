@@ -229,17 +229,8 @@ export default class GetAsanaLogsController {
           })
         }
 
-        // Verificar que el proyecto tiene un projectGid
-        if (!project.projectGid) {
-          return httpContext.response.status(400).send({
-            error: 'El proyecto no tiene un GID de Asana asociado'
-          })
-        }
-
-        // Obtener logs del proyecto usando el projectGid
-        const projectLogs = await this.asanaObjectiveLogRepository.findByProjectGid(
-          project.projectGid
-        )
+        // Obtener logs del proyecto usando el projectId local (todos los recursos relacionados)
+        const projectLogs = await this.asanaObjectiveLogRepository.findByProjectId(project.id)
         logs = projectLogs
         meta = {
           currentPage: 1,

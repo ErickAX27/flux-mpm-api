@@ -1,4 +1,4 @@
-import AsanaWorkspace from '#models/asana_workspace'
+import ComplexityGrade from '#models/complexity_grade'
 import DevelopmentCategory from '#models/development_category'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -8,8 +8,8 @@ export default class DevelopmentCategoriesController {
     response.ok(developmentCategories)
   }
 
-  async errorVerifier({ response }: HttpContext) {
-    const errors = await AsanaWorkspace.find(1)
-    response.ok(errors?.workspaceGid)
+  async complexityGrades({ response }: HttpContext) {
+    const developmentCategories = await ComplexityGrade.query()
+    response.ok(developmentCategories)
   }
 }

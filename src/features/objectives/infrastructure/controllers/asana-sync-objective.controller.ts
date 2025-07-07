@@ -4,7 +4,10 @@ import { AsanaSyncObjectiveRepository } from '../repositories/asana-sync-objecti
 import { AsanaTokenRepository } from '../../../asana/infrastructure/repositories/asana-token.repository.js'
 import { AsanaTokenService } from '../../../asana/infrastructure/services/asana-token.service.js'
 import { AsanaObjectiveService } from '../../../asana/infrastructure/services/asana-objective.service.js'
+import { AsanaTaskService } from '../../../asana/infrastructure/services/asana-task.service.js'
 import { ProjectRepository } from '../../../projects/infrastructure/repositories/asana-sync.repository.js'
+import { AsanaSyncTaskRepository } from '../../../tasks/infrastructure/repositories/asana-sync-task.repository.js'
+import { DeveloperRepository } from '../../../developers/infrastructure/repositories/read-developer.repository.js'
 
 /**
  * Controlador para la sincronización de objetivos con Asana
@@ -15,8 +18,11 @@ export default class AsanaSyncObjectiveController {
   private readonly asanaTokenRepository: AsanaTokenRepository
   private readonly asanaTokenService: AsanaTokenService
   private readonly asanaObjectiveService: AsanaObjectiveService
+  private readonly asanaTaskService: AsanaTaskService
   private readonly objectiveRepository: AsanaSyncObjectiveRepository
+  private readonly taskRepository: AsanaSyncTaskRepository
   private readonly asanaSyncObjectiveUseCase: AsanaSyncObjectiveUseCase
+  private readonly developerRepository: DeveloperRepository
 
   /**
    * Constructor del controlador
@@ -27,12 +33,18 @@ export default class AsanaSyncObjectiveController {
     this.asanaTokenRepository = new AsanaTokenRepository()
     this.asanaTokenService = new AsanaTokenService(this.asanaTokenRepository)
     this.asanaObjectiveService = new AsanaObjectiveService()
+    this.asanaTaskService = new AsanaTaskService()
     this.objectiveRepository = new AsanaSyncObjectiveRepository()
+    this.taskRepository = new AsanaSyncTaskRepository()
+    this.developerRepository = new DeveloperRepository()
     this.asanaSyncObjectiveUseCase = new AsanaSyncObjectiveUseCase(
       this.asanaTokenService,
       this.asanaObjectiveService,
+      this.asanaTaskService,
       this.projectRepository,
-      this.objectiveRepository
+      this.objectiveRepository,
+      this.taskRepository,
+      this.developerRepository
     )
   }
 

@@ -27,13 +27,37 @@ export class DeleteTaskRepository implements TaskRepositoryPort {
   }
 
   /**
-   * Método no implementado para buscar tarea por ID en este repositorio
+   * Busca una tarea por su ID
    * @param id - ID de la tarea
-   * @throws Error
+   * @returns {Promise<unknown>} Tarea encontrada o null
    */
   async findById(id: number): Promise<unknown> {
-    void id
-    throw new Error('Método no implementado en DeleteTaskRepository')
+    return (await TaskModel.query().where('id', id).preload('categories').first()) as unknown
+  }
+
+  /**
+   * Busca una tarea por su taskGid de Asana
+   * @param taskGid - GID de la tarea en Asana
+   * @returns {Promise<unknown>} Tarea encontrada o null
+   */
+  async findByTaskGid(taskGid: string): Promise<unknown> {
+    return (await TaskModel.query()
+      .where('task_gid', taskGid)
+      .preload('categories')
+      .first()) as unknown
+  }
+
+  /**
+   * Busca todas las tareas de un proyecto
+   * @param projectId - ID del proyecto
+   * @returns {Promise<unknown[]>} Lista de tareas del proyecto
+   */
+  async findByProjectId(projectId: number): Promise<unknown[]> {
+    return (await TaskModel.query()
+      .join('objectives', 'tasks.objective_id', 'objectives.id')
+      .where('objectives.project_id', projectId)
+      .preload('categories')
+      .select('tasks.*')) as unknown[]
   }
 
   /**
@@ -84,5 +108,26 @@ export class DeleteTaskRepository implements TaskRepositoryPort {
     void parentTaskId
     void objectiveId
     throw new Error('Método no implementado en DeleteTaskRepository')
+  }
+
+  /**
+   * Actualiza el estado de una tarea por su taskGid
+   * @param taskGid - GID de la tarea en Asana
+   * @returns {Promise<unknown | null>} Tarea actualizada o null si no existe
+   */
+  async updateStatus(taskGid: string): Promise<unknown | null> {
+    const task = await TaskModel.query().where('task_gid', taskGid).first()
+    if (!task) {
+      return null
+    }
+
+    // Cambiar el estado: si está in_progress -> done, si está done -> in_progress
+    const currentStatus = task.status
+    const updatedStatus = currentStatus === 'in_progress' ? 'done' : 'in_progress'
+
+    task.status = updatedStatus
+    await task.save()
+
+    return task as unknown
   }
 }

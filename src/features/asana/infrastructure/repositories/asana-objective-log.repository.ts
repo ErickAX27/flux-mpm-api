@@ -18,6 +18,8 @@ export class AsanaObjectiveLogRepository implements AsanaObjectiveLogRepositoryI
    * @param data.userGid GID del usuario (opcional)
    * @param data.details Detalles adicionales (opcional)
    * @param data.eventDate Fecha del evento
+   * @param data.objectiveId ID del objective (opcional)
+   * @param data.projectId ID del project (opcional)
    * @returns Promise con el log creado
    */
   async create(data: {
@@ -29,6 +31,8 @@ export class AsanaObjectiveLogRepository implements AsanaObjectiveLogRepositoryI
     userGid?: string | null
     details?: string | null
     eventDate: DateTime
+    objectiveId?: number | null
+    projectId?: number | null
   }): Promise<AsanaObjectiveLog> {
     return await AsanaObjectiveLog.create(data)
   }
@@ -51,6 +55,30 @@ export class AsanaObjectiveLogRepository implements AsanaObjectiveLogRepositoryI
    */
   async findByTaskGid(taskGid: string): Promise<AsanaObjectiveLog[]> {
     return await AsanaObjectiveLog.query().where('task_gid', taskGid).orderBy('event_date', 'desc')
+  }
+
+  /**
+   * Obtiene todos los logs de un objective específico
+   * @param objectiveId ID del objective
+   * @returns Promise con la lista de logs del objective
+   */
+  async findByObjectiveId(objectiveId: number): Promise<AsanaObjectiveLog[]> {
+    return await AsanaObjectiveLog.query()
+      .where('objective_id', objectiveId)
+      .orderBy('event_date', 'desc')
+  }
+
+  /**
+   * Obtiene todos los logs de un project específico
+   * @param projectId ID del project
+   * @returns Promise con la lista de logs del project
+   */
+  async findByProjectId(projectId: number): Promise<AsanaObjectiveLog[]> {
+    return await AsanaObjectiveLog.query()
+      .where('project_id', projectId)
+      .preload('objective')
+      .preload('project')
+      .orderBy('event_date', 'desc')
   }
 
   /**
@@ -142,5 +170,18 @@ export class AsanaObjectiveLogRepository implements AsanaObjectiveLogRepositoryI
    */
   async deleteByTaskGid(taskGid: string): Promise<void> {
     await AsanaObjectiveLog.query().where('task_gid', taskGid).delete()
+  }
+
+  /**
+   * Obtiene logs con relaciones cargadas
+   * @param objectiveId ID del objective
+   * @returns Promise con la lista de logs con relaciones
+   */
+  async findByObjectiveIdWithRelations(objectiveId: number): Promise<AsanaObjectiveLog[]> {
+    return await AsanaObjectiveLog.query()
+      .where('objective_id', objectiveId)
+      .preload('objective')
+      .preload('project')
+      .orderBy('event_date', 'desc')
   }
 }

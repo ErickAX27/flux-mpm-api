@@ -1,8 +1,12 @@
 import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { AsanaObjectiveServiceInterface } from '../../../asana/domain/interfaces/asana-objective-service.interface.js'
+import type { AsanaTaskServiceInterface } from '../../../asana/domain/interfaces/asana-task-service.interface.js'
 import type { ProjectRepositoryPort } from '../../../projects/domain/ports/project.port.js'
 import type { ReadObjectivePort, UpdateObjectivePort } from '../../domain/ports/objective.ports.js'
+import type { TaskRepositoryPort } from '../../../tasks/domain/ports/task.repository.port.js'
 import axios from 'axios'
+import type { ReadDeveloperPort } from '../../../developers/domain/ports/developer.ports.js'
+import type { SyncTask } from '../../../projects/application/asana-sync/asana-sync.use-case.ts'
 
 /**
  * Caso de uso para sincronizar objetivos con Asana
@@ -11,26 +15,38 @@ import axios from 'axios'
 export class AsanaSyncObjectiveUseCase {
   private readonly asanaTokenService: AsanaTokenServiceInterface
   private readonly asanaObjectiveService: AsanaObjectiveServiceInterface
+  private readonly asanaTaskService: AsanaTaskServiceInterface
   private readonly projectRepository: ProjectRepositoryPort
   private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+  private readonly taskRepository: TaskRepositoryPort
+  private readonly developerRepository: ReadDeveloperPort
 
   /**
    * Constructor del caso de uso
    * @param {AsanaTokenServiceInterface} asanaTokenService - Servicio de tokens de Asana
    * @param {AsanaObjectiveServiceInterface} asanaObjectiveService - Servicio de objetivos de Asana
+   * @param {AsanaTaskServiceInterface} asanaTaskService - Servicio de tareas de Asana
    * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos
    * @param {ReadObjectivePort & UpdateObjectivePort} objectiveRepository - Repositorio de objetivos
+   * @param {TaskRepositoryPort} taskRepository - Repositorio de tareas
+   * @param {ReadDeveloperPort} developerRepository - Repositorio de developers
    */
   constructor(
     asanaTokenService: AsanaTokenServiceInterface,
     asanaObjectiveService: AsanaObjectiveServiceInterface,
+    asanaTaskService: AsanaTaskServiceInterface,
     projectRepository: ProjectRepositoryPort,
-    objectiveRepository: ReadObjectivePort & UpdateObjectivePort
+    objectiveRepository: ReadObjectivePort & UpdateObjectivePort,
+    taskRepository: TaskRepositoryPort,
+    developerRepository: ReadDeveloperPort
   ) {
     this.asanaTokenService = asanaTokenService
     this.asanaObjectiveService = asanaObjectiveService
+    this.asanaTaskService = asanaTaskService
     this.projectRepository = projectRepository
     this.objectiveRepository = objectiveRepository
+    this.taskRepository = taskRepository
+    this.developerRepository = developerRepository
   }
 
   /**
@@ -93,11 +109,11 @@ export class AsanaSyncObjectiveUseCase {
   }
 
   /**
-   * Sincroniza los objetivos de un proyecto con Asana
+   * Sincroniza los objetivos y sus tareas como subtareas en Asana
    * @param {number} projectId - ID del proyecto
    * @param {string} projectGid - GID del proyecto en Asana
    * @param {string} accessToken - Token de acceso de Asana
-   * @param {string} userGid - GID del usuario que será assignee de los objetivos
+   * @param {string} userGid - GID del usuario que será assignee
    * @private
    */
   private async syncProjectObjectives(
@@ -126,6 +142,7 @@ export class AsanaSyncObjectiveUseCase {
 
       // Verificar si el objetivo ya existe en Asana
       const existingAsanaObjective = asanaObjectivesMap.get(objectiveName)
+      let objectiveGid: string
 
       if (existingAsanaObjective) {
         // Si existe, actualizar el objetivo en Asana
@@ -135,7 +152,7 @@ export class AsanaSyncObjectiveUseCase {
           objectiveName,
           objectiveDescription
         )
-
+        objectiveGid = existingAsanaObjective.gid
         // Actualizar el GID en la base de datos si no lo tiene
         if (!objective.objectiveGid) {
           await this.objectiveRepository.update(objective.id!, {
@@ -144,19 +161,58 @@ export class AsanaSyncObjectiveUseCase {
         }
       } else {
         // Si no existe, crear un nuevo objetivo en Asana con el assignee
-        const objectiveGid = await this.asanaObjectiveService.createObjective(
+        objectiveGid = await this.asanaObjectiveService.createObjective(
           accessToken,
           projectGid,
           objectiveName,
           objectiveDescription,
           userGid
         )
-
         // Guardar el GID en la base de datos
         await this.objectiveRepository.update(objective.id!, {
           objectiveGid
         })
       }
+
+      // --- Sincronizar las tasks de este objective como subtareas ---
+      const tasks = await this.taskRepository.findAll(objective.id)
+      const asanaSubtasks = await this.asanaTaskService.getObjectiveTasks(accessToken, objectiveGid)
+      const asanaSubtasksMap = new Map(asanaSubtasks.map((t) => [t.name, t]))
+      for (const taskData of tasks as SyncTask[]) {
+        const taskName = `${taskData.taskCode} ${taskData.taskTitle}`
+        const taskDescription = taskData.description || ''
+        const existingAsanaSubtask = asanaSubtasksMap.get(taskName)
+        const developer = taskData.developerId
+          ? await this.developerRepository.findById(taskData.developerId)
+          : null
+        const assigneeGid = developer?.asanaAccountGid || undefined
+        if (existingAsanaSubtask) {
+          await this.asanaTaskService.updateTask(
+            accessToken,
+            existingAsanaSubtask.gid,
+            taskName,
+            taskDescription
+          )
+          if (!taskData.taskGid) {
+            await this.taskRepository.update(taskData.id, {
+              taskGid: existingAsanaSubtask.gid
+            })
+          }
+        } else {
+          const taskGid = await this.asanaTaskService.createTask(
+            accessToken,
+            projectGid,
+            taskName,
+            taskDescription,
+            assigneeGid,
+            objectiveGid // parentTaskGid: el epic
+          )
+          await this.taskRepository.update(taskData.id, {
+            taskGid
+          })
+        }
+      }
+      // --- Fin sincronización subtareas ---
     }
   }
 }

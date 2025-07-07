@@ -20,6 +20,8 @@ export interface AsanaObjectiveLogRepositoryInterface {
     userGid?: string | null
     details?: string | null
     eventDate: DateTime
+    objectiveId?: number | null
+    projectId?: number | null
   }): Promise<AsanaObjectiveLog>
 
   /**
@@ -35,6 +37,20 @@ export interface AsanaObjectiveLogRepositoryInterface {
    * @returns Promise con la lista de logs de la tarea
    */
   findByTaskGid(taskGid: string): Promise<AsanaObjectiveLog[]>
+
+  /**
+   * Obtiene todos los logs de un objective específico
+   * @param objectiveId ID del objective
+   * @returns Promise con la lista de logs del objective
+   */
+  findByObjectiveId(objectiveId: number): Promise<AsanaObjectiveLog[]>
+
+  /**
+   * Obtiene todos los logs de un project específico
+   * @param projectId ID del project
+   * @returns Promise con la lista de logs del project
+   */
+  findByProjectId(projectId: number): Promise<AsanaObjectiveLog[]>
 
   /**
    * Obtiene todos los logs de un usuario específico
@@ -97,4 +113,11 @@ export interface AsanaObjectiveLogRepositoryInterface {
    * @returns Promise que se resuelve cuando se eliminan los logs
    */
   deleteByTaskGid(taskGid: string): Promise<void>
+
+  /**
+   * Obtiene logs con relaciones cargadas
+   * @param objectiveId ID del objective
+   * @returns Promise con la lista de logs con relaciones
+   */
+  findByObjectiveIdWithRelations(objectiveId: number): Promise<AsanaObjectiveLog[]>
 }

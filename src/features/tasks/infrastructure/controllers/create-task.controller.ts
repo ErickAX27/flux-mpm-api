@@ -56,8 +56,6 @@ export default class CreateTaskController {
     try {
       const data = httpContext.request.all()
       const payload = await createTaskValidator.validate(data)
-      // payload.startDate = DateTime.fromJSDate(payload.startDate) // No tocar tipos
-      // payload.endDate = DateTime.fromJSDate(payload.endDate!) // No tocar tipos
       const task = await this.useCase.execute(payload)
       httpContext.response.created(task)
     } catch (error) {

@@ -1,5 +1,7 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { AsanaObjectiveLogRepository } from '../repositories/asana-objective-log.repository.js'
+import { AsanaRelationshipResolverService } from '../../domain/services/asana-relationship-resolver.service.js'
+import { TaskStatusManagerService } from '../../domain/services/task-status-manager.service.js'
 import { DateTime } from 'luxon'
 
 /**
@@ -8,12 +10,16 @@ import { DateTime } from 'luxon'
  */
 export default class WebhookListenerController {
   private readonly asanaObjectiveLogRepository: AsanaObjectiveLogRepository
+  private readonly relationshipResolver: AsanaRelationshipResolverService
+  private readonly taskStatusManager: TaskStatusManagerService
 
   /**
    * Constructor del controlador
    */
   constructor() {
     this.asanaObjectiveLogRepository = new AsanaObjectiveLogRepository()
+    this.relationshipResolver = new AsanaRelationshipResolverService()
+    this.taskStatusManager = new TaskStatusManagerService()
   }
 
   /**
@@ -25,7 +31,8 @@ export default class WebhookListenerController {
     httpContext.response.ok({
       message: 'Webhook listener de Asana está funcionando correctamente',
       timestamp: new Date().toISOString(),
-      endpoint: '/webhooks/asana'
+      endpoint: '/webhooks/asana',
+      cacheStats: this.taskStatusManager.getCacheStats()
     })
   }
 
@@ -172,7 +179,9 @@ export default class WebhookListenerController {
       // Responder con éxito (Asana requiere una respuesta 200)
       console.error('✅ Webhook procesado exitosamente')
       httpContext.response.ok({
-        message: 'Webhook procesado exitosamente'
+        message: 'Webhook procesado exitosamente',
+        eventsProcessed: body.events.length,
+        cacheStats: this.taskStatusManager.getCacheStats()
       })
     } catch (error) {
       console.error('❌ Error al procesar webhook de Asana:', error)
@@ -254,6 +263,8 @@ export default class WebhookListenerController {
       const resource = event.resource as Record<string, unknown>
       const parent = event.parent as Record<string, unknown> | undefined
       const user = event.user as Record<string, unknown> | undefined
+      const change = event.change as Record<string, unknown> | undefined
+      const createdAt = event.created_at as string | undefined
 
       if (!resource) {
         console.error('Evento sin recurso:', event)
@@ -267,7 +278,7 @@ export default class WebhookListenerController {
       let resourceType: string
 
       // Asegurar que resourceType tenga un valor válido
-      resourceType = (resource.resourceType as string) || 'unknown'
+      resourceType = (resource.resource_type as string) || 'unknown'
 
       if (resourceType === 'project') {
         // Si el evento es sobre un proyecto
@@ -297,7 +308,14 @@ export default class WebhookListenerController {
         taskGid = resource.gid as string
       }
 
-      // Crear el registro del log usando el repositorio
+      // Resolver las relaciones con objectives y projects
+      const { objectiveId, projectId } = await this.relationshipResolver.resolveRelationships(
+        taskGid,
+        projectGid,
+        parentGid
+      )
+
+      // Crear el registro del log usando el repositorio con las nuevas relaciones
       await this.asanaObjectiveLogRepository.create({
         projectGid,
         taskGid,
@@ -308,12 +326,30 @@ export default class WebhookListenerController {
         details: JSON.stringify({
           resourceName: resource.name,
           userName: user?.name,
-          eventData: event
+          eventData: event,
+          objectiveId,
+          projectId
         }),
-        eventDate: DateTime.now()
+        eventDate: createdAt ? DateTime.fromISO(createdAt) : DateTime.now(),
+        objectiveId,
+        projectId
       })
-
       console.error(`Evento de Asana procesado: ${action} en ${resourceType} ${resource.gid}`)
+
+      // Actualizar el estado de la tarea de manera inteligente
+      if (resourceType === 'task' || resourceType === 'story') {
+        const eventDate = createdAt ? DateTime.fromISO(createdAt) : DateTime.now()
+        const wasUpdated = await this.taskStatusManager.updateTaskStatus(
+          taskGid,
+          action as string,
+          change as { field: string; action: string } | undefined,
+          eventDate
+        )
+
+        if (wasUpdated) {
+          console.error(`✅ Estado de tarea actualizado inteligentemente: ${taskGid}`)
+        }
+      }
     } catch (error) {
       console.error('Error al procesar evento individual:', error)
       // No lanzamos el error para evitar que falle todo el webhook

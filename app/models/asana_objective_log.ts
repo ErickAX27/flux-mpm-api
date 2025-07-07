@@ -1,5 +1,8 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import Objective from './objective.js'
+import Project from './project.js'
 
 export default class AsanaObjectiveLog extends BaseModel {
   @column({ isPrimary: true })
@@ -26,6 +29,12 @@ export default class AsanaObjectiveLog extends BaseModel {
   @column()
   declare details: string | null
 
+  @column()
+  declare objectiveId: number | null
+
+  @column()
+  declare projectId: number | null
+
   @column.dateTime()
   declare eventDate: DateTime
 
@@ -37,4 +46,10 @@ export default class AsanaObjectiveLog extends BaseModel {
 
   @column.dateTime()
   declare deletedAt: DateTime | null
+
+  @belongsTo(() => Objective)
+  declare objective: BelongsTo<typeof Objective>
+
+  @belongsTo(() => Project)
+  declare project: BelongsTo<typeof Project>
 }
