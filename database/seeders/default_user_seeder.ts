@@ -5,7 +5,7 @@ import Role from '../../app/models/role.js'
 import { DateTime } from 'luxon'
 import DevelopmentCategory from '#models/development_category'
 import AsanaWorkspace from '#models/asana_workspace'
-import ComplexityGrade from '../../app/models/complexity_grade'
+import ComplexityGrade from '../../app/models/complexity_grade.js'
 
 /**
  * Seeder para crear usuarios por defecto en el sistema
