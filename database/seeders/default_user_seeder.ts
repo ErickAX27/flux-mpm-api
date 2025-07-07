@@ -5,6 +5,7 @@ import Role from '../../app/models/role.js'
 import { DateTime } from 'luxon'
 import DevelopmentCategory from '#models/development_category'
 import AsanaWorkspace from '#models/asana_workspace'
+import ComplexityGrade from '../../app/models/complexity_grade'
 
 /**
  * Seeder para crear usuarios por defecto en el sistema
@@ -75,6 +76,33 @@ export default class extends BaseSeeder {
       workspaceGid: '1210619956250550',
       userId: 1
     })
+
+    await ComplexityGrade.createMany([
+      {
+        grade: '0',
+        complexitySlackPercentage: 0
+      },
+      {
+        grade: '1',
+        complexitySlackPercentage: 5
+      },
+      {
+        grade: '5',
+        complexitySlackPercentage: 25
+      },
+      {
+        grade: '8',
+        complexitySlackPercentage: 35
+      },
+      {
+        grade: '13',
+        complexitySlackPercentage: 40
+      },
+      {
+        grade: '20',
+        complexitySlackPercentage: 50
+      }
+    ])
 
     await DevelopmentCategory.createMany([
       {
