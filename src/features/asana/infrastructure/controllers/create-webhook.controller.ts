@@ -180,6 +180,8 @@ export default class CreateWebhookController {
         webhook,
         message: 'Webhook de Asana creado exitosamente'
       })
+      project.webhookOn = true
+      await project.save()
     } catch (error) {
       if (error.message.includes('No se encontró un token de Asana')) {
         return httpContext.response.status(403).send({

@@ -145,4 +145,23 @@ export class ProjectRepository implements ProjectRepositoryPort {
   async delete(): Promise<void> {
     throw new Error('Método no implementado en este repositorio')
   }
+
+  /**
+   * Actualiza el estado de sincronización automática de un proyecto.
+   * @param {number} id - ID del proyecto a actualizar.
+   * @param {boolean} autoSync - Nuevo estado de sincronización automática.
+   * @returns {Promise<Project>} El proyecto actualizado con el nuevo estado de autoSync.
+   */
+  async updateAutoSync(id: number, autoSync: boolean): Promise<Project> {
+    const existingProject = await ProjectModel.query()
+      .where('id', id)
+      .whereNull('deleted_at')
+      .firstOrFail()
+    await existingProject.merge({ autoSync }).save()
+    return await ProjectModel.query()
+      .where('id', id)
+      .whereNull('deleted_at')
+      .preload('workspace')
+      .firstOrFail()
+  }
 }

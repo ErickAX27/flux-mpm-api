@@ -28,13 +28,15 @@ export interface AsanaTaskServiceInterface {
    * @param taskGid GID de la tarea en Asana
    * @param taskName Nuevo nombre de la tarea
    * @param taskDescription Nueva descripción de la tarea
+   * @param completed Indica si la tarea debe marcarse como completada (opcional)
    * @returns Promise con el GID de la tarea actualizada
    */
   updateTask(
     accessToken: string,
     taskGid: string,
     taskName: string,
-    taskDescription: string
+    taskDescription: string,
+    completed?: boolean
   ): Promise<string>
 
   /**
@@ -58,4 +60,22 @@ export interface AsanaTaskServiceInterface {
     accessToken: string,
     objectiveGid: string
   ): Promise<Array<{ gid: string; name: string; notes: string; parent?: string }>>
+
+  /**
+   * Obtiene los detalles de una tarea individual en Asana por su GID.
+   * @param accessToken Token de acceso de Asana
+   * @param taskGid GID de la tarea en Asana
+   * @returns Promise con los detalles de la tarea
+   */
+  getTaskByGid(
+    accessToken: string,
+    taskGid: string
+  ): Promise<{
+    gid: string
+    name: string
+    notes: string
+    completed: boolean
+    due_on?: string
+    assignee?: { gid: string; name: string }
+  }>
 }

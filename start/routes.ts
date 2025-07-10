@@ -9,6 +9,9 @@
 import router from '@adonisjs/core/services/router'
 const authController = (): Promise<typeof import('../app/controllers/auth_controller.js')> =>
   import('../app/controllers/auth_controller.js')
+const updateAutoSyncController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/update-auto-sync.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/update-auto-sync.controller.js')
 const createProjectController = (): Promise<
   typeof import('../src/features/projects/infrastructure/controllers/create-project.controller.js')
 > => import('../src/features/projects/infrastructure/controllers/create-project.controller.js')
@@ -146,6 +149,10 @@ const asanaSyncTaskController = (): Promise<
   typeof import('../src/features/tasks/infrastructure/controllers/asana-sync-task.controller.js')
 > => import('../src/features/tasks/infrastructure/controllers/asana-sync-task.controller.js')
 
+const getAsanaTeamsController = (): Promise<
+  typeof import('../src/features/asana/infrastructure/controllers/get-teams.controller.js')
+> => import('../src/features/asana/infrastructure/controllers/get-teams.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -179,6 +186,7 @@ router
     router
       .post('/:projectId/asana-sync', [asanaSyncController, 'handle'])
       .where('projectId', '^[0-9]+$')
+    router.put('/:id/auto-sync', [updateAutoSyncController, 'handle']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/projects')
   .use(middleware.auth())
@@ -267,7 +275,7 @@ router
 router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
 
 router
-  .get('api/v1/asana-workspaces', [getAsanaWorkspacesController, 'handle'])
+  .get('api/v1/asana/workspaces', [getAsanaWorkspacesController, 'handle'])
   .use(middleware.auth())
 
 router
@@ -304,6 +312,11 @@ router.post('webhooks/asana', [webhookListenerController, 'handle'])
 
 // Ruta de prueba para verificar que el webhook listener funciona
 router.get('webhooks/asana/test', [webhookListenerController, 'test'])
+
+router
+  .get('api/v1/asana/:workspaceId/teams', [getAsanaTeamsController, 'handle'])
+  .where('workspaceId', '^[0-9]+$')
+  .use(middleware.auth())
 
 router.get('/', async (): Promise<{ hola: string }> => {
   return {

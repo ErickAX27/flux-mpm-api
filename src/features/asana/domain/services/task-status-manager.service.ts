@@ -15,13 +15,15 @@ export class TaskStatusManagerService {
    * @param change.field Campo del cambio (por ejemplo, 'completed')
    * @param eventDate Fecha del evento
    * @param change.action Acción del cambio (por ejemplo, 'changed')
+   * @param resourceSubtype Subtipo de recurso del evento de Asana (opcional)
    * @returns Promise<boolean> true si se actualizó, false si no
    */
   async updateTaskStatus(
     taskGid: string,
     action: string,
     change?: { field: string; action: string },
-    eventDate?: DateTime
+    eventDate?: DateTime,
+    resourceSubtype?: string // <-- nuevo parámetro opcional
   ): Promise<boolean> {
     try {
       // Buscar la tarea
@@ -44,7 +46,7 @@ export class TaskStatusManagerService {
       this.markEventAsProcessed(taskGid, eventKey)
 
       // Determinar el nuevo estado basado en la acción y el cambio
-      const newStatus = this.determineNewStatus(action, change, task.status)
+      const newStatus = this.determineNewStatus(action, change, task.status, resourceSubtype)
 
       if (newStatus !== task.status) {
         task.status = newStatus as 'done' | 'in_progress'
@@ -125,12 +127,14 @@ export class TaskStatusManagerService {
    * @param change.field Campo del cambio (por ejemplo, 'completed')
    * @param currentStatus Estado actual
    * @param change.action Acción del cambio (por ejemplo, 'changed')
+   * @param resourceSubtype Subtipo de recurso del evento de Asana (opcional)
    * @returns string Nuevo estado
    */
   private determineNewStatus(
     action: string,
     change?: { field: string; action: string },
-    currentStatus: string = 'in_progress'
+    currentStatus: string = 'in_progress',
+    resourceSubtype?: string // <-- nuevo parámetro opcional
   ): string {
     // Si la acción es 'changed' y el campo es 'completed'
     if (action === 'changed' && change?.field === 'completed') {
@@ -145,6 +149,14 @@ export class TaskStatusManagerService {
     // Si se agregó una story de "marked_complete"
     if (action === 'added' && change?.field === 'story' && change?.action === 'marked_complete') {
       return 'done'
+    }
+
+    // Si se agregó una story de "marked_incomplete"
+    if (
+      (action === 'added' && resourceSubtype === 'marked_incomplete') ||
+      (action === 'added' && change?.field === 'story' && change?.action === 'marked_incomplete')
+    ) {
+      return 'in_progress'
     }
 
     // Para otras acciones, mantener el estado actual

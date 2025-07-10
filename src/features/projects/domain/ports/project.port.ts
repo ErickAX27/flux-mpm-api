@@ -7,4 +7,5 @@ export interface ProjectRepositoryPort {
   update(id: number, project: Partial<Project>): Promise<Project>
   delete(id: number): Promise<void>
   findByName(name: string): Promise<Project | null>
+  updateAutoSync(id: number, autoSync: boolean): Promise<Project>
 }

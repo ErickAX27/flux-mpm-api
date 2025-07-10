@@ -34,15 +34,17 @@ export interface AsanaProjectServiceInterface {
    * Crea un nuevo proyecto en Asana.
    * @param accessToken Token de acceso de Asana
    * @param projectName Nombre del proyecto
-   * @param projectDescription Descripción del proyecto
+   * @param projectDescription Descripción del proyecto (opcional)
    * @param workspaceId ID del workspace de Asana
+   * @param teamGid GID del team de Asana (opcional)
    * @returns Promise con el GID del proyecto creado
    */
   createProject(
     accessToken: string,
     projectName: string,
-    projectDescription: string,
-    workspaceId: string
+    projectDescription: string | null,
+    workspaceId: string,
+    teamGid?: string | null
   ): Promise<string>
 
   /**

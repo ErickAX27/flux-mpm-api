@@ -10,6 +10,8 @@ import type {
 import type { TaskRepositoryPort } from '../../../tasks/domain/ports/task.repository.port.js'
 import type { Project } from '../../domain/interfaces/project.interface.js'
 import axios from 'axios'
+import TaskModel from '#models/task'
+import Developer from '#models/developer'
 
 /**
  * Interface para las tareas a sincronizar con Asana
@@ -114,7 +116,8 @@ export class AsanaSyncUseCase {
         accessToken,
         project.name,
         project.description || '',
-        workspaceGid
+        workspaceGid,
+        project.teamGid || undefined
       )
     }
 
@@ -224,13 +227,27 @@ export class AsanaSyncUseCase {
       for (const taskData of tasks as SyncTask[]) {
         const taskName = `${taskData.taskCode} ${taskData.taskTitle}`
         const taskDescription = taskData.description || ''
+        const dbTask = await TaskModel.find(taskData.id)
+        let completed = false
+        if (dbTask && dbTask.status) {
+          completed = dbTask.status === 'done'
+        }
+        let assigneeGid: string | undefined
+        if (dbTask && dbTask.developerId) {
+          const developer = await Developer.find(dbTask.developerId)
+          if (developer && developer.asanaAccountGid) {
+            assigneeGid = developer.asanaAccountGid
+          }
+        }
+        // Si no hay developer, dejarlo vacío
         const existingAsanaSubtask = asanaSubtasksMap.get(taskName)
         if (existingAsanaSubtask) {
           await this.asanaTaskService.updateTask(
             accessToken,
             existingAsanaSubtask.gid,
             taskName,
-            taskDescription
+            taskDescription,
+            completed
           )
           if (!taskData.taskGid) {
             await this.taskRepository.update(taskData.id, {
@@ -243,7 +260,7 @@ export class AsanaSyncUseCase {
             projectGid,
             taskName,
             taskDescription,
-            userGid,
+            assigneeGid,
             objectiveGid // parentTaskGid: el epic
           )
           await this.taskRepository.update(taskData.id, {

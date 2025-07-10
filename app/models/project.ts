@@ -59,6 +59,15 @@ export default class Project extends compose(BaseModel, SoftDeletes) {
   @column()
   declare projectGid: string | null
 
+  @column()
+  declare teamGid: string | null
+
+  @column()
+  declare webhookOn: boolean | false
+
+  @column()
+  declare autoSync: boolean | false
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

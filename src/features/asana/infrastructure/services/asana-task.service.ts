@@ -29,6 +29,7 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
    * @param taskDescription Descripción de la tarea
    * @param assigneeGid GID del usuario que será el assignee de la tarea
    * @param parentTaskGid GID de la tarea padre (opcional)
+   * @param dueOn Fecha de entrega de la tarea (opcional)
    * @returns Promise con el GID de la tarea creada
    */
   async createTask(
@@ -37,7 +38,8 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
     taskName: string,
     taskDescription: string,
     assigneeGid?: string,
-    parentTaskGid?: string
+    parentTaskGid?: string,
+    dueOn?: string // <--- nuevo parámetro opcional
   ): Promise<string> {
     try {
       const taskData: Record<string, unknown> = {
@@ -54,6 +56,12 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
       // Agregar tarea padre si se proporciona
       if (parentTaskGid) {
         taskData.parent = parentTaskGid
+      }
+
+      // Agregar due_on si se proporciona
+      if (dueOn) {
+        // eslint-disable-next-line camelcase
+        taskData.due_on = dueOn
       }
 
       const response = await axios.post(
@@ -86,22 +94,28 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
    * @param taskGid GID de la tarea en Asana
    * @param taskName Nuevo nombre de la tarea
    * @param taskDescription Nueva descripción de la tarea
+   * @param completed Indica si la tarea debe marcarse como completada (opcional)
    * @returns Promise con el GID de la tarea actualizada
    */
   async updateTask(
     accessToken: string,
     taskGid: string,
     taskName: string,
-    taskDescription: string
+    taskDescription: string,
+    completed?: boolean // <--- nuevo parámetro opcional
   ): Promise<string> {
     try {
+      const data: Record<string, unknown> = {
+        name: taskName,
+        notes: taskDescription
+      }
+      if (typeof completed === 'boolean') {
+        data.completed = completed
+      }
       const response = await axios.put(
         `${this.baseUrl}/tasks/${taskGid}`,
         {
-          data: {
-            name: taskName,
-            notes: taskDescription
-          }
+          data
         },
         {
           headers: {
@@ -110,7 +124,6 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
           }
         }
       )
-
       return response.data.data.gid
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -194,6 +207,45 @@ export class AsanaTaskService implements AsanaTaskServiceInterface {
       if (axios.isAxiosError(error)) {
         throw new Error(
           `Error al obtener tareas del objetivo en Asana: ${error.response?.data?.errors?.[0]?.message || error.message}`
+        )
+      }
+      throw error
+    }
+  }
+
+  /**
+   * Obtiene los detalles de una tarea individual en Asana por su GID.
+   * @param accessToken Token de acceso de Asana
+   * @param taskGid GID de la tarea en Asana
+   * @returns Promise con los detalles de la tarea
+   */
+  async getTaskByGid(
+    accessToken: string,
+    taskGid: string
+  ): Promise<{
+    gid: string
+    name: string
+    notes: string
+    completed: boolean
+    due_on?: string
+    assignee?: { gid: string; name: string }
+  }> {
+    try {
+      const response = await axios.get(`${this.baseUrl}/tasks/${taskGid}`, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        params: {
+          // eslint-disable-next-line camelcase
+          opt_fields: 'gid,name,notes,completed,due_on,assignee.gid,assignee.name'
+        }
+      })
+      return response.data.data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(
+          `Error al obtener detalles de la tarea en Asana: ${error.response?.data?.errors?.[0]?.message || error.message}`
         )
       }
       throw error

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import TaskModel from '#models/task'
 import type { AsanaTokenServiceInterface } from '../../../asana/domain/interfaces/asana-token-service.interface.js'
 import type { AsanaTaskServiceInterface } from '../../../asana/domain/interfaces/asana-task-service.interface.js'
 import type { TaskRepositoryPort } from '../../domain/ports/task.repository.port.js'
@@ -161,12 +162,18 @@ export class AsanaSyncTaskUseCase {
       const existingAsanaTask = asanaTasksMap.get(taskName)
 
       if (existingAsanaTask) {
-        // Si existe, actualizar la tarea en Asana
+        // Consulta la tarea directamente del modelo ORM
+        const dbTask = await TaskModel.find(taskData.id)
+        let completed = false
+        if (dbTask && dbTask.status) {
+          completed = dbTask.status === 'done'
+        }
         await this.asanaTaskService.updateTask(
           accessToken,
           existingAsanaTask.gid,
           taskName,
-          taskDescription
+          taskDescription,
+          completed
         )
 
         // Actualizar el GID en la base de datos si no lo tiene
@@ -183,7 +190,7 @@ export class AsanaSyncTaskUseCase {
           taskName,
           taskDescription,
           userGid,
-          objectiveGid // El objetivo como tarea padre
+          objectiveGid
         )
 
         // Guardar el GID en la base de datos

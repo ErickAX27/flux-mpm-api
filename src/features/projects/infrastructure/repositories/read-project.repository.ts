@@ -62,4 +62,11 @@ export class ProjectRepository implements ProjectRepositoryPort {
   async findByName(): Promise<Project | null> {
     throw new Error('Método no implementado en este repositorio')
   }
+
+  /**
+   * Método no implementado en este repositorio
+   */
+  async updateAutoSync(): Promise<Project> {
+    throw new Error('Método no implementado en este repositorio')
+  }
 }

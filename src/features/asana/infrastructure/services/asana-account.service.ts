@@ -4,6 +4,10 @@
  */
 import axios from 'axios'
 import type { AsanaAccountServiceInterface } from '../../domain/interfaces/asana-account-service.interface.js'
+import type {
+  AsanaUsersResponse,
+  AsanaUser
+} from '../../domain/interfaces/asana-api-response.interface.js'
 
 /**
  * Servicio para manejar cuentas de usuarios en Asana
@@ -20,7 +24,7 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
    */
   async getUserGidByEmail(accessToken: string, email: string): Promise<string> {
     try {
-      const response = await axios.get(`${this.baseUrl}/users`, {
+      const response = await axios.get<AsanaUsersResponse>(`${this.baseUrl}/users`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
@@ -30,8 +34,8 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
         }
       })
 
-      const users = response.data.data as Array<{ gid: string; email: string }>
-      const user = users.find((u) => u.email === email)
+      const users = response.data.data
+      const user = users.find((u: AsanaUser) => u.email === email)
 
       if (!user) {
         throw new Error(`No se encontró un usuario de Asana con el email: ${email}`)
@@ -79,7 +83,7 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
     excludedGids: string[] = []
   ): Promise<Array<{ gid: string; name: string; email: string }>> {
     try {
-      const response = await axios.get(`${this.baseUrl}/users`, {
+      const response = await axios.get<AsanaUsersResponse>(`${this.baseUrl}/users`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
@@ -90,10 +94,10 @@ export class AsanaAccountService implements AsanaAccountServiceInterface {
         }
       })
 
-      const users = response.data.data as Array<{ gid: string; name: string; email: string }>
+      const users = response.data.data
 
       // Filtrar usuarios excluyendo los GIDs ya registrados
-      return users.filter((user) => !excludedGids.includes(user.gid))
+      return users.filter((user: AsanaUser) => !excludedGids.includes(user.gid))
     } catch (error) {
       if (axios.isAxiosError(error)) {
         throw new Error(

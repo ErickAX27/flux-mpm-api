@@ -22,6 +22,9 @@ export interface Project {
     workspaceGid: string
     userId: number
   }
+  teamGid?: string | null
+  webhookOn?: boolean
+  autoSync?: boolean
 }
 
 export interface ProjectFilters {

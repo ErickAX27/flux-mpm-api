@@ -3,6 +3,7 @@ import { AsanaObjectiveLogRepository } from '../repositories/asana-objective-log
 import { AsanaRelationshipResolverService } from '../../domain/services/asana-relationship-resolver.service.js'
 import { TaskStatusManagerService } from '../../domain/services/task-status-manager.service.js'
 import { DateTime } from 'luxon'
+import { AsanaTaskStatusSyncService } from '../services/asana-task-status-sync.service.js'
 
 /**
  * Controlador para recibir webhooks de Asana
@@ -12,6 +13,7 @@ export default class WebhookListenerController {
   private readonly asanaObjectiveLogRepository: AsanaObjectiveLogRepository
   private readonly relationshipResolver: AsanaRelationshipResolverService
   private readonly taskStatusManager: TaskStatusManagerService
+  private readonly asanaTaskStatusSyncService: AsanaTaskStatusSyncService
 
   /**
    * Constructor del controlador
@@ -20,6 +22,7 @@ export default class WebhookListenerController {
     this.asanaObjectiveLogRepository = new AsanaObjectiveLogRepository()
     this.relationshipResolver = new AsanaRelationshipResolverService()
     this.taskStatusManager = new TaskStatusManagerService()
+    this.asanaTaskStatusSyncService = new AsanaTaskStatusSyncService()
   }
 
   /**
@@ -294,13 +297,15 @@ export default class WebhookListenerController {
           projectGid = resource.gid as string // Para tareas principales, usamos el mismo GID
         }
       } else if (resourceType === 'story') {
-        // Si el evento es sobre una subtarea (story)
-        taskGid = resource.gid as string
-        if (parent && (parent.resourceType as string) === 'task') {
+        // Si el evento es sobre un story (marcar completada/incompleta)
+        if (parent && (parent.resource_type as string) === 'task') {
+          taskGid = parent.gid as string
           parentGid = parent.gid as string
-          projectGid = parent.gid as string // Para subtareas, usamos el padre como proyecto
+          projectGid = parent.gid as string
         } else {
-          projectGid = resource.gid as string // Fallback, usamos el mismo GID
+          // Fallback: no hay parent, no se puede actualizar tarea
+          console.error('Evento story sin parent de tipo task:', event)
+          return
         }
       } else {
         // Para otros tipos de recursos (comment, attachment, etc.)
@@ -339,12 +344,19 @@ export default class WebhookListenerController {
       // Actualizar el estado de la tarea de manera inteligente
       if (resourceType === 'task' || resourceType === 'story') {
         const eventDate = createdAt ? DateTime.fromISO(createdAt) : DateTime.now()
+        // Pasar resource_subtype si es story
+        const resourceSubtype =
+          resourceType === 'story' ? (resource.resource_subtype as string) : undefined
         const wasUpdated = await this.taskStatusManager.updateTaskStatus(
           taskGid,
           action as string,
           change as { field: string; action: string } | undefined,
-          eventDate
+          eventDate,
+          resourceSubtype
         )
+
+        // Sincronizar el estatus real desde Asana
+        await this.asanaTaskStatusSyncService.syncStatusFromAsana(taskGid)
 
         if (wasUpdated) {
           console.error(`✅ Estado de tarea actualizado inteligentemente: ${taskGid}`)

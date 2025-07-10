@@ -1,6 +1,7 @@
 import type { ReadDeveloperPort } from '../../../developers/domain/ports/developer.ports.js'
 import type { AsanaTaskServiceInterface } from '../../../asana/domain/interfaces/asana-task-service.interface.js'
 import type { TaskRepositoryPort } from '../../../tasks/domain/ports/task.repository.port.js'
+import TaskModel from '#models/task'
 
 /**
  * Representa una tarea a sincronizar con Asana.
@@ -68,11 +69,18 @@ export class AsanaSyncUseCase {
       const objectiveGid = taskData.objectiveId
 
       if (existingAsanaSubtask) {
+        // Consultar el status real de la base de datos para esta tarea
+        const dbTask = await TaskModel.find(taskData.id)
+        let completed = false
+        if (dbTask && dbTask.status) {
+          completed = dbTask.status === 'done'
+        }
         await this.asanaTaskService.updateTask(
           accessToken,
           existingAsanaSubtask.gid,
           taskName,
-          taskDescription
+          taskDescription,
+          completed
         )
         if (!taskData.taskGid) {
           await this.taskRepository.update(taskData.id, {

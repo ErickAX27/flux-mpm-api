@@ -4,6 +4,30 @@
  */
 import axios from 'axios'
 import type { AsanaProjectServiceInterface } from '../../domain/interfaces/asana-project-service.interface.js'
+import type {
+  AsanaProjectsResponse,
+  AsanaProject
+} from '../../domain/interfaces/asana-api-response.interface.js'
+
+/**
+ * Interfaz para los datos de creación de un proyecto en Asana
+ */
+interface CreateProjectData {
+  name: string
+  notes: string
+  workspace: string
+  team?: string
+}
+
+/**
+ * Interfaz para la respuesta de creación de proyecto en Asana
+ */
+interface CreateProjectResponse {
+  data: {
+    gid: string
+    name: string
+  }
+}
 
 /**
  * Servicio para manejar operaciones de proyectos en Asana
@@ -39,45 +63,31 @@ export class AsanaProjectService implements AsanaProjectServiceInterface {
   > {
     try {
       const url = `${this.baseUrl}/workspaces/${workspaceId}/projects?opt_fields=gid,name,created_at,modified_at,owner.name,workspace.name,permalink_url,archived,public,color,default_view,notes`
-      const response = await axios.get(url, {
+      const response = await axios.get<AsanaProjectsResponse>(url, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
         }
       })
 
-      const projects = response.data.data as Array<{
-        gid: string
-        name: string
-        notes?: string
-        color?: string
-        archived: boolean
-        completed: boolean
-        due_date?: string
-        start_on?: string
-        html_notes?: string
-        modified_at: string
-        task_count: number
-        completed_task_count: number
-        incomplete_task_count: number
-      }>
+      const projects = response.data.data
 
-      return projects.map((project) => {
+      return projects.map((project: AsanaProject) => {
         console.error('Proyecto recibido de Asana:', project)
         return {
           gid: project.gid,
           name: project.name,
           notes: project.notes,
           color: project.color,
-          archived: project.archived,
-          completed: project.completed,
+          archived: project.archived || false,
+          completed: project.completed || false,
           dueDate: project.due_date,
           startOn: project.start_on,
           htmlNotes: project.html_notes,
-          modifiedAt: project.modified_at,
-          taskCount: project.task_count,
-          completedTaskCount: project.completed_task_count,
-          incompleteTaskCount: project.incomplete_task_count
+          modifiedAt: project.modified_at || '',
+          taskCount: project.task_count || 0,
+          completedTaskCount: project.completed_task_count || 0,
+          incompleteTaskCount: project.incomplete_task_count || 0
         }
       })
     } catch (error) {
@@ -96,23 +106,31 @@ export class AsanaProjectService implements AsanaProjectServiceInterface {
    * @param projectName Nombre del proyecto
    * @param projectDescription Descripción del proyecto
    * @param workspaceId ID del workspace de Asana
+   * @param teamGid ID del equipo asociado al proyecto (opcional)
    * @returns Promise con el GID del proyecto creado
    */
   async createProject(
     accessToken: string,
     projectName: string,
-    projectDescription: string,
-    workspaceId: string
+    projectDescription: string | null,
+    workspaceId: string,
+    teamGid?: string | null
   ): Promise<string> {
     try {
-      const response = await axios.post(
+      const data: CreateProjectData = {
+        name: projectName,
+        notes: projectDescription || '',
+        workspace: workspaceId
+      }
+
+      if (teamGid) {
+        data.team = teamGid
+      }
+
+      const response = await axios.post<CreateProjectResponse>(
         `${this.baseUrl}/projects`,
         {
-          data: {
-            name: projectName,
-            notes: projectDescription,
-            workspace: workspaceId
-          }
+          data
         },
         {
           headers: {
@@ -121,7 +139,6 @@ export class AsanaProjectService implements AsanaProjectServiceInterface {
           }
         }
       )
-
       return response.data.data.gid
     } catch (error) {
       if (axios.isAxiosError(error)) {
