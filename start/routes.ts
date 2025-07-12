@@ -187,10 +187,12 @@ router
       .post('/:projectId/asana-sync', [asanaSyncController, 'handle'])
       .where('projectId', '^[0-9]+$')
     router.put('/:id/auto-sync', [updateAutoSyncController, 'handle']).where('id', '^[0-9]+$')
+    router
+      .get('/workspaces/:workspaceId/asana-projects', [getAsanaProjectsController, 'handle'])
+      .where('workspaceId', '^[0-9]+$')
   })
   .prefix('api/v1/projects')
   .use(middleware.auth())
-
 // Rutas de categorías
 router
   .group(() => {
@@ -223,13 +225,13 @@ router
     router.put('/:id', [updateDeveloperController, 'handle']).where('id', '^[0-9]+$')
     router.delete('/:id', [deleteDeveloperController, 'handle']).where('id', '^[0-9]+$')
     router
-      .get('/workspace/:workspaceId/asana-workspace-users', [
+      .get('/workspace/:workspaceId/asana-users', [
         asanaWorkspaceUsersController,
         'getWorkspaceUsers'
       ])
       .where('workspaceId', '^[0-9]+$')
     router
-      .post('/:developerId/asana-assign-gid', [asanaWorkspaceUsersController, 'assignGid'])
+      .post('/:developerId/sync', [asanaWorkspaceUsersController, 'assignGid'])
       .where('developerId', '^[0-9]+$')
     router
       .delete('/:developerId/unsync', [asanaWorkspaceUsersController, 'clearAsanaGid'])
@@ -276,11 +278,6 @@ router.get('api/v1/asana/callback', [asanaLoginController, 'callback'])
 
 router
   .get('api/v1/asana/workspaces', [getAsanaWorkspacesController, 'handle'])
-  .use(middleware.auth())
-
-router
-  .get('api/v1/asana/workspaces/:workspaceId/projects', [getAsanaProjectsController, 'handle'])
-  .where('workspaceId', '^[0-9]+$')
   .use(middleware.auth())
 
 // Rutas de tareas

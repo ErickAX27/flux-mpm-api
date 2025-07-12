@@ -36,10 +36,9 @@ export default class GetProjectsController {
    * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con la lista de proyectos o error
    * @swagger
-   * /api/v1/asana/workspaces/{workspaceId}/projects:
+   * /api/v1/projects/workspaces/{workspaceId}/asana-projects:
    *   get:
    *     tags:
-   *       - Asana
    *       - Projects
    *     summary: Obtener proyectos de Asana de un workspace
    *     description: Obtiene todos los proyectos de un workspace específico de Asana para el usuario autenticado. Requiere un token válido de Asana.

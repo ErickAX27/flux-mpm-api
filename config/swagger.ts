@@ -81,6 +81,30 @@ const options = {
       {
         name: 'Projects',
         description: 'Endpoints para la gestión de proyectos'
+      },
+      {
+        name: 'Objectives',
+        description: 'Endpoints para la gestión de objetivos'
+      },
+      {
+        name: 'Tasks',
+        description: 'Endpoints para la gestión de tareas'
+      },
+      {
+        name: 'Developers',
+        description: 'Endpoints para la gestión de desarrolladores'
+      },
+      {
+        name: 'Categories',
+        description: 'Endpoints para la gestión de categorías'
+      },
+      {
+        name: 'Workspaces',
+        description: 'Endpoints para la gestión de workspaces de Asana'
+      },
+      {
+        name: 'People',
+        description: 'Endpoints para la gestión de personas'
       }
     ]
   },
@@ -92,9 +116,10 @@ const options = {
     './src/features/developers/infrastructure/controllers/*.ts',
     './src/features/objectives/infrastructure/controllers/*.ts',
     './src/features/people/infrastructure/controllers/*.ts',
-    './src/features/asana/infrastructure/controllers/*.ts',
     './src/features/workspaces/infrastructure/controllers/*.ts',
+    './src/features/asana/infrastructure/controllers/*.ts',
     './src/features/tasks/infrastructure/controllers/*.ts',
+    './app/swagger/*.ts',
     './config/swagger.ts'
   ]
 }

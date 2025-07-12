@@ -46,11 +46,10 @@ export default class AsanaWorkspaceUsersController {
    * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con la lista de usuarios o error
    * @swagger
-   * /api/v1/developers/workspace/{workspaceId}/asana-workspace-users:
+   * /api/v1/developers/workspace/{workspaceId}/asana-users:
    *   get:
    *     tags:
    *       - Developers
-   *       - Asana
    *     summary: Obtener usuarios del workspace de Asana
    *     description: Obtiene todos los usuarios del workspace de Asana, excluyendo los GIDs ya registrados en desarrolladores. Requiere autenticación y un token válido de Asana.
    *     security:
@@ -184,7 +183,6 @@ export default class AsanaWorkspaceUsersController {
    *   post:
    *     tags:
    *       - Developers
-   *       - Asana
    *     summary: Asignar GID de Asana a un desarrollador
    *     description: Asigna un GID específico de Asana a un desarrollador. Requiere autenticación y un token válido de Asana.
    *     security:
@@ -335,11 +333,10 @@ export default class AsanaWorkspaceUsersController {
    * @param {HttpContext} httpContext - Contexto HTTP que contiene la solicitud y respuesta
    * @returns {Promise<void>} Respuesta HTTP con confirmación
    * @swagger
-   * /api/v1/developers/{developerId}/asana-gid:
+   * /api/v1/developers/{developerId}/unsync:
    *   delete:
    *     tags:
    *       - Developers
-   *       - Asana
    *     summary: Limpiar GID de Asana de un desarrollador
    *     description: Elimina la asignación de GID de Asana de un desarrollador. Requiere autenticación.
    *     security:

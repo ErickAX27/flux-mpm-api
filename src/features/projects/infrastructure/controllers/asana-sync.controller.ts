@@ -56,7 +56,6 @@ export default class AsanaSyncController {
    *   post:
    *     tags:
    *       - Projects
-   *       - Asana
    *     summary: Sincronizar proyecto y objetivos con Asana
    *     description: Crea o actualiza un proyecto en Asana junto con todos sus objetivos/epics. Los objetivos se crean como epics en Asana con el formato "CÓDIGO Nombre". Requiere autenticación y un token válido de Asana.
    *     security:

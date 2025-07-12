@@ -37,7 +37,6 @@ export default class GetWorkspacesController {
    *   get:
    *     tags:
    *       - Asana
-   *       - Workspaces
    *     summary: Obtener workspaces de Asana
    *     description: Obtiene todos los workspaces disponibles de Asana para el usuario autenticado. Requiere un token válido de Asana.
    *     security:

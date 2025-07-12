@@ -49,7 +49,6 @@ export default class AsanaSyncTaskController {
    *   post:
    *     tags:
    *       - Tasks
-   *       - Asana
    *     summary: Sincronizar tareas de un objetivo con Asana
    *     description: Sincroniza todas las tareas de un objetivo específico con Asana, creándolas como subtareas del epic del objetivo
    *     parameters:
