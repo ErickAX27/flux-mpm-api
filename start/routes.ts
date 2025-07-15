@@ -153,6 +153,10 @@ const getAsanaTeamsController = (): Promise<
   typeof import('../src/features/asana/infrastructure/controllers/get-teams.controller.js')
 > => import('../src/features/asana/infrastructure/controllers/get-teams.controller.js')
 
+const actualMinutesController = (): Promise<
+  typeof import('../src/features/tasks/infrastructure/controllers/actual-minutes.controller.js')
+> => import('../src/features/tasks/infrastructure/controllers/actual-minutes.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -291,6 +295,8 @@ router
     router
       .post('/:objectiveId/asana-sync', [asanaSyncTaskController, 'handle'])
       .where('objectiveId', '^[0-9]+$')
+    router.get('/:id/actual-minutes', [actualMinutesController, 'show']).where('id', '^[0-9]+$')
+    router.put('/:id/actual-minutes', [actualMinutesController, 'update']).where('id', '^[0-9]+$')
   })
   .prefix('api/v1/tasks')
   .use(middleware.auth())
