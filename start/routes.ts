@@ -360,7 +360,7 @@ router
     router.post('/invite', [inviteUserController, 'handle'])
     router.post('/register', [registerUserController, 'handle'])
     router.put('/:id', [updateUserController, 'handle'])
-    router.patch('/:id/active', [toggleActiveUserController, 'handle'])
+    router.put('/:id/active', [toggleActiveUserController, 'handle'])
   })
   .prefix('api/v1/users')
   .use(middleware.auth())

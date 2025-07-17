@@ -21,6 +21,57 @@ export default class RegisterUserController {
 
   /**
    * Maneja la solicitud HTTP para completar el registro de usuario desde invitación.
+   * @swagger
+   * /users/register:
+   *   post:
+   *     summary: Completa el registro de usuario a partir de una invitación
+   *     tags:
+   *       - Usuarios
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               email:
+   *                 type: string
+   *                 format: email
+   *               password:
+   *                 type: string
+   *               photo:
+   *                 type: string
+   *                 format: uri
+   *                 nullable: true
+   *               personId:
+   *                 type: integer
+   *             required:
+   *               - email
+   *               - password
+   *               - personId
+   *     responses:
+   *       201:
+   *         description: Usuario registrado correctamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *       400:
+   *         description: Error al registrar usuario
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 code:
+   *                   type: string
+   *                   example: USER_REGISTER_ERROR
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.request Objeto de la petición HTTP
    * @param {Object} ctx.response Objeto de respuesta HTTP

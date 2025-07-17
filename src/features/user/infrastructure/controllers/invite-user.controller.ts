@@ -25,6 +25,47 @@ export default class InviteUserController {
 
   /**
    * Maneja la solicitud HTTP para invitar a un usuario.
+   * @swagger
+   * /users/invite:
+   *   post:
+   *     summary: Invita a un nuevo usuario al sistema
+   *     tags:
+   *       - Usuarios
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               email:
+   *                 type: string
+   *                 format: email
+   *             required:
+   *               - email
+   *     responses:
+   *       200:
+   *         description: Invitación enviada correctamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *       400:
+   *         description: Error al procesar la invitación
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 code:
+   *                   type: string
+   *                   example: USER_INVITE_ERROR
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.request Objeto de la petición HTTP
    * @param {Object} ctx.response Objeto de respuesta HTTP

@@ -22,6 +22,22 @@ export default class ReadUserController {
 
   /**
    * Obtiene todos los usuarios registrados.
+   * @swagger
+   * /users:
+   *   get:
+   *     summary: Obtiene todos los usuarios registrados
+   *     tags:
+   *       - Usuarios
+   *     responses:
+   *       200:
+   *         description: Lista de usuarios
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: array
+   *               items:
+   *                 $ref: '#/components/schemas/User'
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.response Objeto de respuesta HTTP
    * @returns {Promise<void>} Retorna la respuesta HTTP con la lista de usuarios
@@ -33,6 +49,37 @@ export default class ReadUserController {
 
   /**
    * Obtiene un usuario por su ID.
+   * @swagger
+   * /users/{id}:
+   *   get:
+   *     summary: Obtiene un usuario por su ID
+   *     tags:
+   *       - Usuarios
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *         description: ID del usuario
+   *     responses:
+   *       200:
+   *         description: Usuario encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/User'
+   *       404:
+   *         description: Usuario no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 error:
+   *                   type: string
+   *                   example: Usuario no encontrado
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.params Parámetros de la ruta
    * @param {Object} ctx.response Objeto de respuesta HTTP

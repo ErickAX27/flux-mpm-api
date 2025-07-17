@@ -21,6 +21,35 @@ export default class DeleteUserController {
 
   /**
    * Elimina (soft delete) un usuario por su ID.
+   * @swagger
+   * /users/{id}:
+   *   delete:
+   *     summary: Elimina (soft delete) un usuario por su ID
+   *     tags:
+   *       - Usuarios
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *         description: ID del usuario
+   *     responses:
+   *       204:
+   *         description: Usuario eliminado correctamente (sin contenido)
+   *       404:
+   *         description: Usuario no encontrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 code:
+   *                   type: string
+   *                   example: USER_DELETE_ERROR
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.params Parámetros de la ruta
    * @param {Object} ctx.response Objeto de respuesta HTTP

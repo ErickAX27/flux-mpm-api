@@ -22,6 +22,52 @@ export default class ToggleActiveUserController {
 
   /**
    * Cambia el estado activo de un usuario.
+   * @swagger
+   * /users/{id}/toggle-active:
+   *   put:
+   *     summary: Habilita o deshabilita un usuario (cambia el campo active)
+   *     tags:
+   *       - Usuarios
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *         description: ID del usuario
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               active:
+   *                 type: integer
+   *                 enum: [0, 1]
+   *                 description: Estado del usuario (0 = inactivo, 1 = activo)
+   *             required:
+   *               - active
+   *     responses:
+   *       200:
+   *         description: Usuario actualizado correctamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/User'
+   *       400:
+   *         description: Error al cambiar estado de usuario
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 code:
+   *                   type: string
+   *                   example: USER_TOGGLE_ACTIVE_ERROR
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.request Objeto de la petición HTTP
    * @param {Object} ctx.response Objeto de respuesta HTTP

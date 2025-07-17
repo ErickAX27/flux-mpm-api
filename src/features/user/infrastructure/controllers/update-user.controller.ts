@@ -22,6 +22,51 @@ export default class UpdateUserController {
 
   /**
    * Actualiza el email y/o la contraseña de un usuario.
+   * @swagger
+   * /users/{id}:
+   *   put:
+   *     summary: Actualiza el email y/o la contraseña de un usuario
+   *     tags:
+   *       - Usuarios
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *         description: ID del usuario
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               email:
+   *                 type: string
+   *                 format: email
+   *               password:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: Usuario actualizado correctamente
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/User'
+   *       400:
+   *         description: Error al actualizar usuario
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 code:
+   *                   type: string
+   *                   example: USER_UPDATE_ERROR
+   *
    * @param {Object} ctx Contexto HTTP de AdonisJS
    * @param {Object} ctx.request Objeto de la petición HTTP
    * @param {Object} ctx.response Objeto de respuesta HTTP
