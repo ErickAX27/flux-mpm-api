@@ -157,6 +157,30 @@ const actualMinutesController = (): Promise<
   typeof import('../src/features/tasks/infrastructure/controllers/actual-minutes.controller.js')
 > => import('../src/features/tasks/infrastructure/controllers/actual-minutes.controller.js')
 
+const inviteUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/invite-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/invite-user.controller.js')
+
+const registerUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/register-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/register-user.controller.js')
+
+const updateUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/update-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/update-user.controller.js')
+
+const toggleActiveUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/toggle-active-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/toggle-active-user.controller.js')
+
+const readUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/read-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/read-user.controller.js')
+
+const deleteUserController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/delete-user.controller.js')
+> => import('../src/features/user/infrastructure/controllers/delete-user.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -325,4 +349,22 @@ router.get('/', async (): Promise<{ hola: string }> => {
   return {
     hola: 'supernova'
   }
+})
+
+// Rutas de usuarios
+router
+  .group(() => {
+    router.get('/', [readUserController, 'index'])
+    router.get('/:id', [readUserController, 'show'])
+    router.delete('/:id', [deleteUserController, 'handle'])
+    router.post('/invite', [inviteUserController, 'handle'])
+    router.post('/register', [registerUserController, 'handle'])
+    router.put('/:id', [updateUserController, 'handle'])
+    router.patch('/:id/active', [toggleActiveUserController, 'handle'])
+  })
+  .prefix('api/v1/users')
+  .use(middleware.auth())
+
+router.get('/register', async ({ response }) => {
+  return response.download('start/views/register-user.edge')
 })
