@@ -28,6 +28,8 @@ export default class ReadUserController {
    *     summary: Obtiene todos los usuarios registrados
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     responses:
    *       200:
    *         description: Lista de usuarios
@@ -55,6 +57,8 @@ export default class ReadUserController {
    *     summary: Obtiene un usuario por su ID
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id

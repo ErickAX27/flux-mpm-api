@@ -28,6 +28,8 @@ export default class UpdateUserController {
    *     summary: Actualiza el email y/o la contraseña de un usuario
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id

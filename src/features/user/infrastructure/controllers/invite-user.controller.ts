@@ -31,6 +31,8 @@ export default class InviteUserController {
    *     summary: Invita a un nuevo usuario al sistema
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     requestBody:
    *       required: true
    *       content:

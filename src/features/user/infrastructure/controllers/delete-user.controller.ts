@@ -27,6 +27,8 @@ export default class DeleteUserController {
    *     summary: Elimina (soft delete) un usuario por su ID
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id

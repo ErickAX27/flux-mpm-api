@@ -28,6 +28,8 @@ export default class ToggleActiveUserController {
    *     summary: Habilita o deshabilita un usuario (cambia el campo active)
    *     tags:
    *       - Usuarios
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id
