@@ -39,10 +39,24 @@ export class PasswordRecoveryUseCase {
       email: data.email,
       subject: 'Recuperación de Contraseña',
       content: `
-        <h1>Recuperación de Contraseña</h1>
-        <p>Haz clic en el siguiente enlace para restablecer tu contraseña:</p>
-        <a href="${recoveryUrl}">Restablecer Contraseña</a>
-        <p>Este enlace expirará en 5 minutos.</p>
+        <h1 style="font-family: Arial, sans-serif; color: #333;">Recuperación de Contraseña</h1>
+        <p style="font-family: Arial, sans-serif; color: #555; font-size: 16px;">Haz clic en el siguiente botón para restablecer tu contraseña:</p>
+        <table width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td align="left"> <!-- Cambiado de 'center' a 'left' -->
+              <table cellspacing="0" cellpadding="0">
+                <tr>
+                  <td align="center" bgcolor="#007bff" style="border-radius: 4px;">
+                    <a href="${recoveryUrl}" target="_blank" style="padding: 12px 24px; font-family: Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; font-weight: bold; display: inline-block;">
+                      Restablecer Contraseña
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="font-family: Arial, sans-serif; color: #555; font-size: 14px; margin-top: 20px;">Este enlace expirará en 5 minutos.</p>
       `
     }
 
