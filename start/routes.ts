@@ -185,6 +185,21 @@ const deleteUserController = (): Promise<
   typeof import('../src/features/user/infrastructure/controllers/delete-user.controller.js')
 > => import('../src/features/user/infrastructure/controllers/delete-user.controller.js')
 
+// Controladores de fotos de usuario y proyecto
+const uploadUserPhotoController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/upload-user-photo.controller.js')
+> => import('../src/features/user/infrastructure/controllers/upload-user-photo.controller.js')
+const getUserPhotoController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/get-user-photo.controller.js')
+> => import('../src/features/user/infrastructure/controllers/get-user-photo.controller.js')
+const uploadProjectPhotoController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/upload-project-photo.controller.js')
+> =>
+  import('../src/features/projects/infrastructure/controllers/upload-project-photo.controller.js')
+const getProjectPhotoController = (): Promise<
+  typeof import('../src/features/projects/infrastructure/controllers/get-project-photo.controller.js')
+> => import('../src/features/projects/infrastructure/controllers/get-project-photo.controller.js')
+
 router.get('/api-docs', async ({ response }) => {
   return response.redirect('/api-docs/index.html')
 })
@@ -370,6 +385,13 @@ router
   })
   .prefix('api/v1/users')
   .use(middleware.auth())
+
+// Rutas de imágenes de usuario
+router.post('api/user/photo', [uploadUserPhotoController, 'handle']).use(middleware.auth())
+router.get('api/user/photo', [getUserPhotoController, 'handle']).use(middleware.auth())
+// Rutas de imágenes de proyecto
+router.post('api/project/photo', [uploadProjectPhotoController, 'handle']).use(middleware.auth())
+router.get('api/project/photo', [getProjectPhotoController, 'handle']).use(middleware.auth())
 
 // Ruta de confirmación de email (sin autenticación, solo token y email)
 router.get('api/v1/new-email', async ({ response }) => {

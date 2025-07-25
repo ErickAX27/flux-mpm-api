@@ -200,32 +200,82 @@
       color: var(--bs-body-color);
     }
 
-    @media (max-width: 768px) {
-      .theme-card {
-        padding: 1.5rem;
+    /* --- Responsividad para móviles --- */
+    @media (max-width: 600px) {
+      body {
+        padding-top: 56px;
       }
-      
       .navbar-container {
         flex-direction: column;
+        align-items: stretch;
         gap: 10px;
-        padding: 10px;
+        padding: 0 5px;
       }
-      
       .navbar-brand {
-        width: 100%;
         justify-content: center;
+        width: 100%;
+        gap: 5px;
       }
-      
+      .second-logo-text {
+        display: none !important;
+      }
       .navbar-controls {
+        flex-direction: column;
+        gap: 8px;
         width: 100%;
         justify-content: center;
-        flex-wrap: wrap;
+        align-items: stretch;
       }
-      
+      .theme-card {
+        padding: 1.5rem;
+        margin-top: 5vh;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+      .btn-primary,
+      .btn-success {
+        font-size: 0.95rem;
+        padding: 0.7rem 1rem;
+      }
       .toast-container {
         width: 90%;
         left: 5%;
         right: auto;
+      }
+    }
+
+    /* --- Responsividad para pantallas ultra-anchas --- */
+    @media (min-width: 2560px) {
+      .container {
+        max-width: 1800px;
+      }
+      .theme-card {
+        padding: 3rem 4rem;
+        font-size: 1.2rem;
+      }
+      h1 {
+        font-size: 2.5rem;
+      }
+      .btn-primary,
+      .btn-success {
+        font-size: 1.2rem;
+        padding: 1rem 2rem;
+      }
+    }
+
+    /* --- Ajustes generales para responsividad --- */
+    @media (max-width: 900px) {
+      .theme-card {
+        padding: 1.5rem;
+      }
+    }
+    @media (max-width: 1200px) {
+      .theme-card {
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
       }
     }
   </style>
