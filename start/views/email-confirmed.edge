@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmar Email - FLUX</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
+    :root {
+      --primary-color: #2ecc40;
+      --primary-color-hover: #27ae60;
+      --navbar-bg-light: #ffffff;
+      --navbar-bg-dark: #1a1a1a;
+      --toast-success: #28a745;
+      --toast-error: #dc3545;
+      --toast-warning: #ffc107;
+      --toast-info: #17a2b8;
+    }
+    [data-theme="dark"] {
+      --bs-body-bg: #1e1e1e;
+      --bs-body-color: #f1f1f1;
+      --card-bg: #2b2b2b;
+      --navbar-bg: var(--navbar-bg-dark);
+      --navbar-text: #ffffff;
+      --input-bg: #2b2b2b;
+      --input-text: #f1f1f1;
+      --label-text: #f1f1f1;
+    }
+    [data-theme="light"] {
+      --bs-body-bg: #f8f9fa;
+      --bs-body-color: #212529;
+      --card-bg: #ffffff;
+      --navbar-bg: var(--navbar-bg-light);
+      --navbar-text: #000000;
+      --input-bg: #ffffff;
+      --input-text: #212529;
+      --label-text: #212529;
+    }
+    .logo-text {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: #2ecc40;
+      letter-spacing: 2px;
+      font-family: 'Bungee', cursive;
+      text-decoration: none;
+    }
+    .second-logo-text {
+      font-size: 1rem;
+      vertical-align: bottom;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4A5BC7, #2E8B57, #90EE90);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      font-family: 'Bungee', cursive;
+      text-decoration: none;
+      display: inline-block;
+    }
+    body {
+      background-color: var(--bs-body-bg) !important;
+      color: var(--bs-body-color);
+      transition: background-color 0.3s, color 0.3s;
+      padding-top: 60px;
+    }
+    .navbar {
+      background-color: var(--navbar-bg) !important;
+      color: var(--navbar-text) !important;
+      transition: background-color 0.3s, color 0.3s;
+      padding: 0.5rem 1rem;
+    }
+    .navbar-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar-controls {
+      display: flex;
+      align-items: center;
+    }
+    .theme-card {
+      margin-top:10vh;
+      background-color: var(--card-bg);
+      transition: background-color 0.3s;
+      border-radius: 1.2rem;
+    }
+    h1 {
+      color: var(--primary-color);
+    }
+    label {
+      color: var(--label-text);
+    }
+    .btn-confirm {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      transition: background-color 0.3s;
+      color: #fff;
+      font-weight: bold;
+    }
+    .btn-confirm:hover {
+      background-color: var(--primary-color-hover) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar fixed-top shadow-md w-full z-50">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <img src="https://supernovaapps.com.mx/supernova-apps-isotipo-color.svg" alt="Logo" class="w-10 h-10">
+        <span class="logo-text">FLUX</span>
+        <span class="second-logo-text">by Supernova Apps</span>
+      </div>
+      <div class="navbar-controls">
+        <div class="d-flex align-items-center">
+          <label class="me-2 mb-0"><i class="fa fa-globe"></i> <span id="idiomaLabel">Idioma:</span></label>
+          <select id="languageSelector" class="form-select form-select-sm d-inline" style="width: auto;">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="form-check form-switch d-flex align-items-center">
+          <input class="form-check-input" type="checkbox" id="themeToggle">
+          <label class="form-check-label ms-2 mb-0" for="themeToggle">
+            <i id="themeIcon" class="fa fa-moon"></i> <span id="temaLabel">Tema oscuro</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="dashboard-wrapper w-full max-w-xl mx-auto">
+      <div class="theme-card p-10 shadow-lg">
+        <h1 id="formTitle" class="text-3xl font-bold mb-8 text-center">Confirmar cambio de correo</h1>
+        <p class="mb-6 text-center">Haz clic en el botón para confirmar y actualizar tu correo electrónico.</p>
+        <button id="btnConfirmEmail" class="btn btn-confirm w-full py-2 px-4 text-sm font-medium rounded-md shadow">Confirmar correo</button>
+        <div id="resultMessage" class="mt-6 text-center font-bold"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Configuración de idioma y tema igual que reset-password
+    const translations = {
+      es: {
+        title: "Confirmar cambio de correo",
+        button: "Confirmar correo",
+        success: "¡Correo actualizado correctamente!",
+        error: "Error al actualizar el correo",
+        idioma: "Idioma:",
+        tema: "Tema oscuro"
+      },
+      en: {
+        title: "Confirm Email Change",
+        button: "Confirm Email",
+        success: "Email updated successfully!",
+        error: "Error updating email",
+        idioma: "Language:",
+        tema: "Dark theme"
+      }
+    };
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const languageSelector = document.getElementById('languageSelector');
+    const themeIcon = document.getElementById('themeIcon');
+    function applyLanguage(lang) {
+      const t = translations[lang];
+      document.getElementById("formTitle").textContent = t.title;
+      document.getElementById("btnConfirmEmail").textContent = t.button;
+      document.getElementById("idiomaLabel").textContent = t.idioma;
+      document.getElementById("temaLabel").textContent = t.tema;
+    }
+    themeToggle.addEventListener('change', () => {
+      const theme = themeToggle.checked ? 'dark' : 'light';
+      html.setAttribute('data-theme', theme);
+      themeIcon.className = theme === 'dark' ? 'fa fa-sun' : 'fa fa-moon';
+      localStorage.setItem('theme', theme);
+    });
+    languageSelector.addEventListener('change', () => {
+      const lang = languageSelector.value;
+      applyLanguage(lang);
+      localStorage.setItem('lang', lang);
+    });
+    // Cargar configuración guardada
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      html.setAttribute('data-theme', savedTheme);
+      themeToggle.checked = savedTheme === 'dark';
+      themeIcon.className = savedTheme === 'dark' ? 'fa fa-sun' : 'fa fa-moon';
+    }
+    const savedLang = localStorage.getItem('lang') || 'es';
+    languageSelector.value = savedLang;
+    applyLanguage(savedLang);
+
+    // Confirmar email
+    document.getElementById('btnConfirmEmail').addEventListener('click', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const userId = urlParams.get('userId');
+      const email = urlParams.get('email');
+      const token = urlParams.get('token');
+      if (!userId || !email || !token) {
+        document.getElementById('resultMessage').textContent = translations[savedLang].error + ': datos faltantes.';
+        document.getElementById('resultMessage').classList.add('text-danger');
+        return;
+      }
+      try {
+        const response = await fetch(`/api/v1/users/${userId}`, {
+          method: 'PUT',
+         headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({ email })
+        });
+        if (response.ok) {
+          document.getElementById('resultMessage').textContent = translations[savedLang].success;
+          document.getElementById('resultMessage').classList.remove('text-danger');
+          document.getElementById('resultMessage').classList.add('text-success');
+          setTimeout(() => { window.close(); }, 2000);
+        } else {
+          const data = await response.json();
+          document.getElementById('resultMessage').textContent = translations[savedLang].error + ': ' + (data.message || '');
+          document.getElementById('resultMessage').classList.add('text-danger');
+        }
+      } catch (err) {
+        document.getElementById('resultMessage').textContent = translations[savedLang].error;
+        document.getElementById('resultMessage').classList.add('text-danger');
+      }
+    });
+  </script>
+</body>
+</html>

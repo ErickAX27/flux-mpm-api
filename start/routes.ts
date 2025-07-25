@@ -169,6 +169,10 @@ const updateUserController = (): Promise<
   typeof import('../src/features/user/infrastructure/controllers/update-user.controller.js')
 > => import('../src/features/user/infrastructure/controllers/update-user.controller.js')
 
+const updateEmailController = (): Promise<
+  typeof import('../src/features/user/infrastructure/controllers/update-email.controller.js')
+> => import('../src/features/user/infrastructure/controllers/update-email.controller.js')
+
 const toggleActiveUserController = (): Promise<
   typeof import('../src/features/user/infrastructure/controllers/toggle-active-user.controller.js')
 > => import('../src/features/user/infrastructure/controllers/toggle-active-user.controller.js')
@@ -352,6 +356,7 @@ router.get('/', async (): Promise<{ hola: string }> => {
 })
 
 // Rutas de usuarios
+
 router
   .group(() => {
     router.get('/', [readUserController, 'index'])
@@ -361,9 +366,15 @@ router
     router.post('/register', [registerUserController, 'handle'])
     router.put('/:id', [updateUserController, 'handle'])
     router.put('/:id/active', [toggleActiveUserController, 'handle'])
+    router.put('/:id/update-email', [updateEmailController, 'handle'])
   })
   .prefix('api/v1/users')
   .use(middleware.auth())
+
+// Ruta de confirmación de email (sin autenticación, solo token y email)
+router.get('api/v1/new-email', async ({ response }) => {
+  return response.download('start/views/email-confirmed.edge')
+})
 
 router.get('/register', async ({ response }) => {
   return response.download('start/views/register-user.edge')
