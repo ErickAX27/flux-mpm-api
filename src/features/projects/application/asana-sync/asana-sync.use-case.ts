@@ -83,12 +83,6 @@ export class AsanaSyncUseCase {
     if (!project) {
       throw new Error('Proyecto no encontrado')
     }
-
-    // Verificar que el proyecto pertenece al usuario
-    if (project.userId !== userId) {
-      throw new Error('No tiene permisos para sincronizar este proyecto')
-    }
-
     // Verificar que el proyecto tiene un workspace asignado
     if (!project.workspace) {
       throw new Error('El proyecto no tiene un workspace de Asana asignado')

@@ -1,0 +1,28 @@
+import { BaseSchema } from '@adonisjs/lucid/schema'
+
+export default class extends BaseSchema {
+  protected tableName = 'branches'
+
+  async up() {
+    this.schema.createTable(this.tableName, (table) => {
+      table.increments('id')
+      table.string('name').notNullable()
+      table.boolean('is_default').notNullable().defaultTo(false)
+      table.boolean('is_protected').notNullable().defaultTo(false)
+      table
+        .integer('repository_id')
+        .unsigned()
+        .references('id')
+        .inTable('repositories')
+        .onDelete('CASCADE')
+        .notNullable()
+      table.integer('gitlab_id').notNullable()
+      table.timestamp('created_at')
+      table.timestamp('updated_at')
+    })
+  }
+
+  async down() {
+    this.schema.dropTable(this.tableName)
+  }
+}

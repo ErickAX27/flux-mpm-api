@@ -67,11 +67,6 @@ export class AsanaSyncObjectiveUseCase {
       throw new Error('Proyecto no encontrado')
     }
 
-    // Verificar que el proyecto pertenece al usuario
-    if (project.userId !== userId) {
-      throw new Error('No tiene permisos para sincronizar este proyecto')
-    }
-
     // Verificar que el proyecto tiene un GID de Asana
     if (!project.projectGid) {
       throw new Error(

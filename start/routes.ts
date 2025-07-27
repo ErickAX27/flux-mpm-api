@@ -401,3 +401,13 @@ router.get('api/v1/new-email', async ({ response }) => {
 router.get('/register', async ({ response }) => {
   return response.download('start/views/register-user.edge')
 })
+
+// Rutas de GitLab (OAuth)
+const gitlabLoginController = (): Promise<
+  typeof import('../src/features/gitlab/infrastructure/controllers/gitlab-login.controller.js')
+> => import('../src/features/gitlab/infrastructure/controllers/gitlab-login.controller.js')
+
+router
+  .get('api/v1/gitlab/auth/:userId', [gitlabLoginController, 'redirect'])
+  .where('userId', '^[0-9]+$')
+router.get('api/v1/gitlab/callback', [gitlabLoginController, 'callback'])
