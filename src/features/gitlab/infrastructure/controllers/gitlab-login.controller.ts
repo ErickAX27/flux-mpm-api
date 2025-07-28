@@ -45,8 +45,15 @@ export default class GitlabLoginController {
     }
     const url = await this.gitlabLoginService.getAuthorizationUrlOrRefresh(userId)
     if (!url) {
-      // Token refrescado exitosamente
-      return response.ok({ message: 'Token de GitLab refrescado correctamente.' })
+      // Token refrescado exitosamente, redirigir al frontend
+      const redirectUrl = Env.get('GITLAB_OAUTH_REDIRECT_URL')
+      if (!redirectUrl) {
+        return response.ok({
+          message:
+            'Token de GitLab refrescado correctamente, pero no se definió la URL de redirección.'
+        })
+      }
+      return response.redirect(redirectUrl)
     }
     return response.redirect(url)
   }
