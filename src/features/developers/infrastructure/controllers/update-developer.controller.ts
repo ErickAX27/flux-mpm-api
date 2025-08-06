@@ -69,7 +69,6 @@ export default class UpdateDeveloperController {
    *                 type: string
    *                 description: ID de GitLab del desarrollador
    *                 example: "987654321"
-   *             description: Nota: El campo personId no puede ser actualizado
    *     responses:
    *       200:
    *         description: Desarrollador actualizado exitosamente

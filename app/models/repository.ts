@@ -7,6 +7,7 @@ import Project from './project.js'
 import RepositoryDeveloper from './repository_developer.js'
 import ProjectRepository from './project_repository.js'
 import type { HasMany, BelongsTo } from '@adonisjs/lucid/types/relations'
+import GitlabGroup from './gitlab_group.js'
 
 export default class Repository extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -26,6 +27,14 @@ export default class Repository extends compose(BaseModel, SoftDeletes) {
 
   @column()
   declare projectId: number
+
+  @column()
+  declare groupId: number
+
+  @belongsTo(() => GitlabGroup, {
+    foreignKey: 'groupId'
+  })
+  declare gitlabGroup: BelongsTo<typeof GitlabGroup>
 
   @hasMany(() => Branch)
   declare branches: HasMany<typeof Branch>

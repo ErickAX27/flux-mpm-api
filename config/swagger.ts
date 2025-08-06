@@ -120,6 +120,10 @@ const options = {
     './src/features/asana/infrastructure/controllers/*.ts',
     './src/features/tasks/infrastructure/controllers/*.ts',
     './src/features/user/infrastructure/controllers/*.ts',
+    './src/features/gitlab/infrastructure/controllers/*.ts',
+    './src/features/branch/infrastructure/controllers/*.ts',
+    './src/features/repository/infrastructure/controllers/*.ts',
+    './src/features/groups/infrastructure/controllers/*.ts',
     './app/swagger/*.ts',
     './config/swagger.ts'
   ]

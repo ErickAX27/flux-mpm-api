@@ -81,14 +81,18 @@ export class GitlabLoginService implements GitlabAuthServiceInterface {
       console.error('expiresAt:', expiresAt)
       await this.tokenRepository.createOrUpdateForUser(userId, accessToken, refreshToken, expiresAt)
       console.error('Tokens guardados exitosamente')
-      // (Opcional) Obtener información del usuario autenticado en GitLab
-      // const meResponse = await axios.get('https://gitlab.com/api/v4/user', {
-      //   headers: { Authorization: `Bearer ${accessToken}` }
-      // })
-      // const gitlabUserId = meResponse.data?.id
-      // if (gitlabUserId) {
-      //   await User.query().where('id', userId).update({ gitlabUserId })
-      // }
+
+      // Obtener información del usuario autenticado en GitLab
+      const meResponse = await axios.get('https://gitlab.com/api/v4/user', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      })
+      const gitlabUserId = meResponse.data?.id
+      if (gitlabUserId) {
+        const userModule = await import('#models/user')
+        const userModel = userModule.default
+        await userModel.query().where('id', userId).update({ gitlabUserId })
+        console.error('GitLab User ID guardado:', gitlabUserId)
+      }
     } catch (error) {
       console.error('Error en handleCallback:', error)
       if (axios.isAxiosError(error)) {

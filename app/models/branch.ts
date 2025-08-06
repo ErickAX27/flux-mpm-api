@@ -4,6 +4,7 @@ import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
 import Repository from './repository.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import Task from './task.js'
 
 export default class Branch extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -21,11 +22,17 @@ export default class Branch extends compose(BaseModel, SoftDeletes) {
   @column()
   declare repositoryId: number
 
+  @column()
+  declare taskId: number
+
+  @belongsTo(() => Task)
+  declare task: BelongsTo<typeof Task>
+
   @belongsTo(() => Repository)
   declare repository: BelongsTo<typeof Repository>
 
   @column()
-  declare gitlabId: number
+  declare gitlabId: number | null
 
   @column.dateTime()
   declare deletedAt: DateTime | null

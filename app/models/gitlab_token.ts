@@ -1,9 +1,9 @@
 import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import User from './user.js'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 
 export default class GitlabToken extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -15,8 +15,8 @@ export default class GitlabToken extends compose(BaseModel, SoftDeletes) {
   @column()
   declare refreshToken: string
 
-  @column()
-  declare expiresAt: string
+  @column.dateTime()
+  declare expiresAt: DateTime
 
   @column()
   declare userId: number

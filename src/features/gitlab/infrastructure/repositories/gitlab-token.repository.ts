@@ -29,7 +29,7 @@ export class GitlabTokenRepository implements GitlabTokenRepositoryInterface {
       userId: token.userId,
       accessToken: token.accessToken,
       refreshToken: token.refreshToken,
-      expiresAt: token.expiresAt,
+      expiresAt: token.expiresAt.toISO() ?? '',
       createdAt: token.createdAt.toISO() ?? '',
       updatedAt: token.updatedAt.toISO() ?? ''
     }
@@ -47,14 +47,14 @@ export class GitlabTokenRepository implements GitlabTokenRepositoryInterface {
       userId: token.userId,
       accessToken: token.accessToken,
       refreshToken: token.refreshToken,
-      expiresAt: token.expiresAt
+      expiresAt: DateTime.fromISO(token.expiresAt)
     })
     return {
       id: newToken.id,
       userId: newToken.userId,
       accessToken: newToken.accessToken,
       refreshToken: newToken.refreshToken,
-      expiresAt: newToken.expiresAt,
+      expiresAt: newToken.expiresAt.toISO() ?? '',
       createdAt: newToken.createdAt.toISO() ?? '',
       updatedAt: newToken.updatedAt.toISO() ?? ''
     }
@@ -78,14 +78,14 @@ export class GitlabTokenRepository implements GitlabTokenRepositoryInterface {
     if (existingToken) {
       existingToken.accessToken = accessToken
       existingToken.refreshToken = refreshToken
-      existingToken.expiresAt = expiresAt
+      existingToken.expiresAt = DateTime.fromISO(expiresAt)
       await existingToken.save()
       return {
         id: existingToken.id,
         userId: existingToken.userId,
         accessToken: existingToken.accessToken,
         refreshToken: existingToken.refreshToken,
-        expiresAt: existingToken.expiresAt,
+        expiresAt: existingToken.expiresAt.toISO() ?? '',
         createdAt: existingToken.createdAt.toISO() ?? '',
         updatedAt: existingToken.updatedAt.toISO() ?? ''
       }
@@ -94,14 +94,14 @@ export class GitlabTokenRepository implements GitlabTokenRepositoryInterface {
         userId,
         accessToken,
         refreshToken,
-        expiresAt
+        expiresAt: DateTime.fromISO(expiresAt)
       })
       return {
         id: newToken.id,
         userId: newToken.userId,
         accessToken: newToken.accessToken,
         refreshToken: newToken.refreshToken,
-        expiresAt: newToken.expiresAt,
+        expiresAt: newToken.expiresAt.toISO() ?? '',
         createdAt: newToken.createdAt.toISO() ?? '',
         updatedAt: newToken.updatedAt.toISO() ?? ''
       }
@@ -122,14 +122,14 @@ export class GitlabTokenRepository implements GitlabTokenRepositoryInterface {
   ): Promise<GitlabTokenData> {
     const token = await GitlabToken.query().where('userId', userId).firstOrFail()
     token.accessToken = accessToken
-    token.expiresAt = expiresAt
+    token.expiresAt = DateTime.fromISO(expiresAt)
     await token.save()
     return {
       id: token.id,
       userId: token.userId,
       accessToken: token.accessToken,
       refreshToken: token.refreshToken,
-      expiresAt: token.expiresAt,
+      expiresAt: token.expiresAt.toISO() ?? '',
       createdAt: token.createdAt.toISO() ?? '',
       updatedAt: token.updatedAt.toISO() ?? ''
     }

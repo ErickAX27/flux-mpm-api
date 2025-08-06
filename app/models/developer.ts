@@ -25,6 +25,12 @@ export default class Developer extends compose(BaseModel, SoftDeletes) {
   @column()
   declare workspaceId: number
 
+  @column()
+  declare gitlabUserId: number
+
+  @column()
+  declare gitlabAvatar: string | null
+
   @column.dateTime()
   declare deletedAt: DateTime | null
 

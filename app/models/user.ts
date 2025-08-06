@@ -40,6 +40,9 @@ export default class User extends compose(BaseModel, authFinder, SoftDeletes) {
   @column()
   declare userGid: string | null
 
+  @column()
+  declare gitlabUserId: number | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

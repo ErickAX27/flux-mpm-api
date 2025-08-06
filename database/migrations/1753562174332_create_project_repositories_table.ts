@@ -20,6 +20,7 @@ export default class extends BaseSchema {
         .inTable('repositories')
         .onDelete('CASCADE')
         .notNullable()
+      table.timestamp('deleted_at').nullable
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

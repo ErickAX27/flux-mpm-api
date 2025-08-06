@@ -7,6 +7,7 @@ import Category from './category.js'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
 import AsanaWorkspace from './asana_workspace.js'
+import GitlabGroup from './gitlab_group.js'
 
 export default class Project extends compose(BaseModel, SoftDeletes) {
   @column({ isPrimary: true })
@@ -67,6 +68,14 @@ export default class Project extends compose(BaseModel, SoftDeletes) {
 
   @column()
   declare autoSync: boolean | false
+
+  @column()
+  declare preferredGroupId: number | null
+
+  @belongsTo(() => GitlabGroup, {
+    foreignKey: 'preferredGroupId'
+  })
+  declare preferredGroup: BelongsTo<typeof GitlabGroup>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

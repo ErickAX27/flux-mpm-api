@@ -18,7 +18,14 @@ export default class extends BaseSchema {
         .inTable('gitlab_groups')
         .onDelete('SET NULL')
         .nullable()
-      table.integer('workspace_id').unsigned().notNullable()
+      table
+        .integer('workspace_id')
+        .unsigned()
+        .references('id')
+        .inTable('asana_workspaces')
+        .onDelete('SET NULL')
+        .notNullable()
+      table.timestamp('deleted_at').nullable
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

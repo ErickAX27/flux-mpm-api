@@ -411,3 +411,111 @@ router
   .get('api/v1/gitlab/auth/:userId', [gitlabLoginController, 'redirect'])
   .where('userId', '^[0-9]+$')
 router.get('api/v1/gitlab/callback', [gitlabLoginController, 'callback'])
+const getUserGroupsController = (): Promise<
+  typeof import('../src/features/gitlab/infrastructure/controllers/get-user-groups.controller.js')
+> => import('../src/features/gitlab/infrastructure/controllers/get-user-groups.controller.js')
+
+const linkDeveloperWithGitlabController = (): Promise<
+  typeof import('../src/features/gitlab/infrastructure/controllers/link-developer-with-gitlab.controller.js')
+> =>
+  import(
+    '../src/features/gitlab/infrastructure/controllers/link-developer-with-gitlab.controller.js'
+  )
+
+const getGroupRepositoriesController = (): Promise<
+  typeof import('../src/features/gitlab/infrastructure/controllers/get-group-repositories.controller.js')
+> =>
+  import('../src/features/gitlab/infrastructure/controllers/get-group-repositories.controller.js')
+
+router.get('api/v1/gitlab/groups/:userId', [getUserGroupsController, 'handle'])
+router.post('api/v1/gitlab/link-developer/:developerId', [
+  linkDeveloperWithGitlabController,
+  'handle'
+])
+
+// Rutas para repositorios de grupos de GitLab
+router.get('api/v1/gitlab/groups/:gitlabGroupId/repositories', [
+  getGroupRepositoriesController,
+  'handle'
+])
+router.get('api/v1/gitlab/repositories/:gitlabProjectId', [
+  getGroupRepositoriesController,
+  'getRepositoryDetails'
+])
+
+// Controladores para Grupos de GitLab
+const createGitlabGroupController = (): Promise<
+  typeof import('../src/features/groups/infrastructure/controllers/create-gitlab-group.controller.js')
+> => import('../src/features/groups/infrastructure/controllers/create-gitlab-group.controller.js')
+
+const readGitlabGroupController = (): Promise<
+  typeof import('../src/features/groups/infrastructure/controllers/read-gitlab-group.controller.js')
+> => import('../src/features/groups/infrastructure/controllers/read-gitlab-group.controller.js')
+
+const updateGitlabGroupController = (): Promise<
+  typeof import('../src/features/groups/infrastructure/controllers/update-gitlab-group.controller.js')
+> => import('../src/features/groups/infrastructure/controllers/update-gitlab-group.controller.js')
+
+const deleteGitlabGroupController = (): Promise<
+  typeof import('../src/features/groups/infrastructure/controllers/delete-gitlab-group.controller.js')
+> => import('../src/features/groups/infrastructure/controllers/delete-gitlab-group.controller.js')
+
+// Controladores para Repositorios
+const repositoryController = (): Promise<
+  typeof import('../src/features/repository/infrastructure/controllers/repository.controller.js')
+> => import('../src/features/repository/infrastructure/controllers/repository.controller.js')
+
+// Controladores para Ramas
+const branchController = (): Promise<
+  typeof import('../src/features/branch/infrastructure/controllers/branch.controller.js')
+> => import('../src/features/branch/infrastructure/controllers/branch.controller.js')
+
+// Rutas de Grupos de GitLab
+router
+  .group(() => {
+    router.post('/', [createGitlabGroupController, 'handle'])
+    router.get('/', [readGitlabGroupController, 'handleAll'])
+    router.get('/with-subgroups', [readGitlabGroupController, 'handleWithSubgroups'])
+    router.get('/:id', [readGitlabGroupController, 'handleById']).where('id', '^[0-9]+$')
+    router.put('/:id', [updateGitlabGroupController, 'handle']).where('id', '^[0-9]+$')
+    router.delete('/:id', [deleteGitlabGroupController, 'handle']).where('id', '^[0-9]+$')
+  })
+  .prefix('api/v1/gitlab-groups')
+  .use(middleware.auth())
+
+// Rutas de Repositorios
+router
+  .group(() => {
+    router.post('/', [repositoryController, 'create'])
+    router.post('/dispatch', [repositoryController, 'dispatch'])
+    router.get('/', [repositoryController, 'index'])
+    router.get('/:id', [repositoryController, 'show']).where('id', '^[0-9]+$')
+    router.put('/:id', [repositoryController, 'update']).where('id', '^[0-9]+$')
+    router.delete('/:id', [repositoryController, 'destroy']).where('id', '^[0-9]+$')
+    router.post('/:id/developers', [repositoryController, 'addDeveloper']).where('id', '^[0-9]+$')
+    router
+      .delete('/:id/developers/:developerId', [repositoryController, 'removeDeveloper'])
+      .where('id', '^[0-9]+$')
+      .where('developerId', '^[0-9]+$')
+    router.get('/:id/developers', [repositoryController, 'getDevelopers']).where('id', '^[0-9]+$')
+    router
+      .post('/:id/sync-branches', [repositoryController, 'syncBranches'])
+      .where('id', '^[0-9]+$')
+  })
+  .prefix('api/v1/repositories')
+  .use(middleware.auth())
+
+// Rutas de Ramas
+router
+  .group(() => {
+    router.post('/', [branchController, 'create'])
+    router.get('/', [branchController, 'index'])
+    router.get('/:id', [branchController, 'show']).where('id', '^[0-9]+$')
+    router.put('/:id', [branchController, 'update']).where('id', '^[0-9]+$')
+    router.delete('/:id', [branchController, 'destroy']).where('id', '^[0-9]+$')
+    router
+      .get('/repository/:repositoryId/default', [branchController, 'getDefaultBranch'])
+      .where('repositoryId', '^[0-9]+$')
+  })
+  .prefix('api/v1/branches')
+  .use(middleware.auth())

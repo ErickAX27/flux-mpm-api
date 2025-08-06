@@ -19,6 +19,12 @@ export default class RepositoryDeveloper extends compose(BaseModel, SoftDeletes)
   @column()
   declare developerId: number
 
+  @column()
+  declare role: 'guest' | 'planner' | 'reporter' | 'developer' | 'maintainer' | 'owner' | null
+
+  @column.dateTime()
+  declare expirationDate: DateTime | null
+
   @belongsTo(() => Developer)
   declare developer: BelongsTo<typeof Developer>
 
