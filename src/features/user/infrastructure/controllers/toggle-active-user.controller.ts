@@ -23,7 +23,7 @@ export default class ToggleActiveUserController {
   /**
    * Cambia el estado activo de un usuario.
    * @swagger
-   * /users/{id}/toggle-active:
+   * /api/v1/users/{id}/toggle-active:
    *   put:
    *     summary: Habilita o deshabilita un usuario (cambia el campo active)
    *     tags:

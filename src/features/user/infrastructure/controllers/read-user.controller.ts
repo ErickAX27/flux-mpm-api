@@ -52,7 +52,7 @@ export default class ReadUserController {
   /**
    * Obtiene un usuario por su ID.
    * @swagger
-   * /users/{id}:
+   * /api/v1/users/{id}:
    *   get:
    *     summary: Obtiene un usuario por su ID
    *     tags:

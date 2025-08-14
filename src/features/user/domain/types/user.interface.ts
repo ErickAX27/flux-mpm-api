@@ -44,4 +44,16 @@ export interface IUser {
    * @type {number}
    */
   userGid?: string
+
+  /**
+   * ID de usuario en GitLab
+   * @type {number}
+   */
+  gitlabUserId?: number
+
+  /**
+   * Foto del usuario
+   * @type {string}
+   */
+  photo?: string
 }

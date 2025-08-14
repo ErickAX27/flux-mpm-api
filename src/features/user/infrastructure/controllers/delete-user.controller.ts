@@ -22,7 +22,7 @@ export default class DeleteUserController {
   /**
    * Elimina (soft delete) un usuario por su ID.
    * @swagger
-   * /users/{id}:
+   * /api/v1/users/{id}:
    *   delete:
    *     summary: Elimina (soft delete) un usuario por su ID
    *     tags:

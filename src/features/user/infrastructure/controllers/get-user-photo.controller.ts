@@ -4,7 +4,7 @@
  *   get:
  *     summary: Obtiene la URL de la foto de un usuario
  *     tags:
- *       - User
+ *       - Usuarios
  *     parameters:
  *       - in: query
  *         name: userId

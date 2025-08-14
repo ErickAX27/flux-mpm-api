@@ -23,7 +23,7 @@ export default class UpdateUserController {
   /**
    * Actualiza el email y/o la contraseña de un usuario.
    * @swagger
-   * /users/{id}:
+   * /api/v1/users/{id}:
    *   put:
    *     summary: Actualiza el email y/o la contraseña de un usuario
    *     tags:

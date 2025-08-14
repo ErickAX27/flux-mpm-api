@@ -2,7 +2,7 @@
  * Controlador para vincular un developer local con su cuenta de GitLab usando el email (gitlabId).
  * @swagger
  * tags:
- *   name: GitLabLinkDeveloper
+ *   name: GitLab
  *   description: Endpoints para vinculación de developer con GitLab
  */
 import { HttpContext } from '@adonisjs/core/http'
@@ -25,7 +25,7 @@ export default class LinkDeveloperWithGitlabController {
    * /api/v1/gitlab/link-developer/{developerId}:
    *   post:
    *     summary: Vincula un developer local con su cuenta de GitLab
-   *     tags: [GitLabLinkDeveloper]
+   *     tags: [GitLab]
    *     parameters:
    *       - in: path
    *         name: developerId

@@ -4,7 +4,6 @@
  * @module UpdateUserRepository
  */
 import User from '#models/user'
-import hash from '@adonisjs/core/services/hash'
 
 /**
  * Clase que implementa la lógica de actualización de usuarios.
@@ -24,7 +23,7 @@ export class UpdateUserRepository {
   ): Promise<User> {
     const user = await User.findOrFail(id)
     if (email) user.email = email
-    if (password) user.password = await hash.make(password)
+    if (password) user.password = password
     await user.save()
     return user
   }

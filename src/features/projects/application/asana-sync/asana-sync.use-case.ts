@@ -2,6 +2,7 @@ import type { AsanaTokenServiceInterface } from '../../../asana/domain/interface
 import type { AsanaProjectServiceInterface } from '../../../asana/domain/interfaces/asana-project-service.interface.js'
 import type { AsanaObjectiveServiceInterface } from '../../../asana/domain/interfaces/asana-objective-service.interface.js'
 import type { AsanaTaskServiceInterface } from '../../../asana/domain/interfaces/asana-task-service.interface.js'
+import type { AsanaWebhookServiceInterface } from '../../../asana/domain/interfaces/asana-webhook-service.interface.js'
 import type { ProjectRepositoryPort } from '../../domain/ports/project.port.js'
 import type {
   ReadObjectivePort,
@@ -34,6 +35,7 @@ export class AsanaSyncUseCase {
   private readonly asanaProjectService: AsanaProjectServiceInterface
   private readonly asanaObjectiveService: AsanaObjectiveServiceInterface
   private readonly asanaTaskService: AsanaTaskServiceInterface
+  private readonly asanaWebhookService: AsanaWebhookServiceInterface
   private readonly projectRepository: ProjectRepositoryPort
   private readonly objectiveRepository: ReadObjectivePort & UpdateObjectivePort
   private readonly taskRepository: TaskRepositoryPort
@@ -44,6 +46,7 @@ export class AsanaSyncUseCase {
    * @param {AsanaProjectServiceInterface} asanaProjectService - Servicio de proyectos de Asana
    * @param {AsanaObjectiveServiceInterface} asanaObjectiveService - Servicio de objetivos de Asana
    * @param {AsanaTaskServiceInterface} asanaTaskService - Servicio de tareas de Asana
+   * @param {AsanaWebhookServiceInterface} asanaWebhookService - Servicio de webhooks de Asana
    * @param {ProjectRepositoryPort} projectRepository - Repositorio de proyectos
    * @param {ReadObjectivePort & UpdateObjectivePort} objectiveRepository - Repositorio de objetivos
    * @param {TaskRepositoryPort} taskRepository - Repositorio de tareas
@@ -53,6 +56,7 @@ export class AsanaSyncUseCase {
     asanaProjectService: AsanaProjectServiceInterface,
     asanaObjectiveService: AsanaObjectiveServiceInterface,
     asanaTaskService: AsanaTaskServiceInterface,
+    asanaWebhookService: AsanaWebhookServiceInterface,
     projectRepository: ProjectRepositoryPort,
     objectiveRepository: ReadObjectivePort & UpdateObjectivePort,
     taskRepository: TaskRepositoryPort
@@ -61,6 +65,7 @@ export class AsanaSyncUseCase {
     this.asanaProjectService = asanaProjectService
     this.asanaObjectiveService = asanaObjectiveService
     this.asanaTaskService = asanaTaskService
+    this.asanaWebhookService = asanaWebhookService
     this.projectRepository = projectRepository
     this.objectiveRepository = objectiveRepository
     this.taskRepository = taskRepository
@@ -119,6 +124,9 @@ export class AsanaSyncUseCase {
     const updatedProject = await this.projectRepository.update(projectId, {
       projectGid
     })
+
+    // Verificar si existe un webhook activo para el proyecto
+    await this.checkAndUpdateWebhookStatus(projectId, projectGid, accessToken)
 
     // Sincronizar objetivos del proyecto
     await this.syncProjectObjectives(projectId, projectGid, accessToken, userGid)
@@ -263,6 +271,42 @@ export class AsanaSyncUseCase {
         }
       }
       // --- Fin sincronización subtareas ---
+    }
+  }
+
+  /**
+   * Verifica si existe un webhook activo para el proyecto y actualiza el campo webhookOn
+   * @param {number} projectId - ID del proyecto local
+   * @param {string} projectGid - GID del proyecto en Asana
+   * @param {string} accessToken - Token de acceso de Asana
+   * @private
+   */
+  private async checkAndUpdateWebhookStatus(
+    projectId: number,
+    projectGid: string,
+    accessToken: string
+  ): Promise<void> {
+    try {
+      // Obtener todos los webhooks del proyecto
+      const webhooks = await this.asanaWebhookService.getWebhooks(accessToken, projectGid)
+
+      // Verificar si hay al menos un webhook activo
+      const hasActiveWebhook = webhooks.some((webhook) => webhook.active)
+
+      // Actualizar el campo webhookOn del proyecto
+      await this.projectRepository.update(projectId, {
+        webhookOn: hasActiveWebhook
+      })
+
+      console.error(
+        `Webhook status updated for project ${projectId}: ${hasActiveWebhook ? 'active' : 'inactive'}`
+      )
+    } catch (error) {
+      console.error(`Error checking webhook status for project ${projectId}:`, error)
+      // Si hay un error al verificar webhooks, marcar como inactivo
+      await this.projectRepository.update(projectId, {
+        webhookOn: false
+      })
     }
   }
 }

@@ -4,7 +4,7 @@
  *   get:
  *     summary: Obtiene la URL de la foto de un proyecto
  *     tags:
- *       - Project
+ *       - Projects
  *     parameters:
  *       - in: query
  *         name: projectId

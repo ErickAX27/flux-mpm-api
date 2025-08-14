@@ -39,10 +39,6 @@ export default class RegisterUserController {
    *                 format: email
    *               password:
    *                 type: string
-   *               photo:
-   *                 type: string
-   *                 format: uri
-   *                 nullable: true
    *               personId:
    *                 type: integer
    *             required:
@@ -79,13 +75,8 @@ export default class RegisterUserController {
    */
   async handle({ request, response }: HttpContext): Promise<void> {
     try {
-      const { email, password, photo, personId } = request.only([
-        'email',
-        'password',
-        'photo',
-        'personId'
-      ])
-      const result = await this.registerUserUseCase.execute({ email, password, photo, personId })
+      const { email, password, personId } = request.only(['email', 'password', 'personId'])
+      const result = await this.registerUserUseCase.execute({ email, password, personId })
       return response.status(201).json(result)
     } catch (error) {
       return response.status(400).json({

@@ -6,6 +6,7 @@ import { AsanaTokenService } from '../../../asana/infrastructure/services/asana-
 import { AsanaProjectService } from '../../../asana/infrastructure/services/asana-project.service.js'
 import { AsanaObjectiveService } from '../../../asana/infrastructure/services/asana-objective.service.js'
 import { AsanaTaskService } from '../../../asana/infrastructure/services/asana-task.service.js'
+import { AsanaWebhookService } from '../../../asana/infrastructure/services/asana-webhook.service.js'
 import { AsanaSyncObjectiveRepository } from '../../../objectives/infrastructure/repositories/asana-sync-objective.repository.js'
 import { AsanaSyncTaskRepository } from '../../../tasks/infrastructure/repositories/asana-sync-task.repository.js'
 
@@ -19,6 +20,7 @@ export default class AsanaSyncController {
   private readonly asanaProjectService: AsanaProjectService
   private readonly asanaObjectiveService: AsanaObjectiveService
   private readonly asanaTaskService: AsanaTaskService
+  private readonly asanaWebhookService: AsanaWebhookService
   private readonly objectiveRepository: AsanaSyncObjectiveRepository
   private readonly taskRepository: AsanaSyncTaskRepository
   private readonly asanaSyncUseCase: AsanaSyncUseCase
@@ -34,6 +36,7 @@ export default class AsanaSyncController {
     this.asanaProjectService = new AsanaProjectService()
     this.asanaObjectiveService = new AsanaObjectiveService()
     this.asanaTaskService = new AsanaTaskService()
+    this.asanaWebhookService = new AsanaWebhookService()
     this.objectiveRepository = new AsanaSyncObjectiveRepository()
     this.taskRepository = new AsanaSyncTaskRepository()
     this.asanaSyncUseCase = new AsanaSyncUseCase(
@@ -41,6 +44,7 @@ export default class AsanaSyncController {
       this.asanaProjectService,
       this.asanaObjectiveService,
       this.asanaTaskService,
+      this.asanaWebhookService,
       this.projectRepository,
       this.objectiveRepository,
       this.taskRepository

@@ -166,7 +166,7 @@
 
 //   /**
 //    * @swagger
-//    * /api/users/{id}:
+//    * /api/v1/users/{id}:
 //    *   get:
 //    *     tags: [Usuarios]
 //    *     summary: Obtener usuario
@@ -230,7 +230,7 @@
 
 //   /**
 //    * @swagger
-//    * /api/users/{id}:
+//    * /api/v1/users/{id}:
 //    *   put:
 //    *     tags: [Usuarios]
 //    *     summary: Actualizar usuario
@@ -301,7 +301,7 @@
 
 //   /**
 //    * @swagger
-//    * /api/users/{id}:
+//    * /api/v1/users/{id}:
 //    *   delete:
 //    *     tags: [Usuarios]
 //    *     summary: Eliminar usuario

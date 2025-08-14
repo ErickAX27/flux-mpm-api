@@ -4,7 +4,7 @@
  *   post:
  *     summary: Sube la foto de un proyecto
  *     tags:
- *       - Project
+ *       - Projects
  *     requestBody:
  *       required: true
  *       content:

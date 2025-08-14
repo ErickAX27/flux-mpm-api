@@ -36,15 +36,6 @@ export class CreateGitlabGroupUseCase {
    * @throws {Error} Si ya existe un grupo con el mismo nombre o si hay error al crear en GitLab
    */
   async execute(groupData: CreateGitlabGroupRequest, userId: number): Promise<GitlabGroup> {
-    // Verificar si ya existe un grupo con el mismo nombre en el workspace
-    const existingGroup = await this.gitlabGroupRepository.findByName(
-      groupData.name,
-      groupData.workspaceId
-    )
-    if (existingGroup) {
-      throw new Error(`Ya existe un grupo con el nombre "${groupData.name}" en este workspace`)
-    }
-
     // Si se proporciona gitlabId, es un grupo que ya existe en GitLab
     if (groupData.gitlabId) {
       const existingGitlabGroup = await this.gitlabGroupRepository.findByGitlabId(

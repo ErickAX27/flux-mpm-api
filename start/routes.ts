@@ -316,7 +316,15 @@ router
 
 router.get('api/v1/development-categories', [developmentCategories, 'show'])
 
-router.get('api/v1/complexity-grades', [developmentCategories, 'complexityGrades'])
+router
+  .get('api/v1/developers-repositories', [developmentCategories, 'developersRepositories'])
+  .use(middleware.auth())
+
+router
+  .get('api/v1/complexity-grades', [developmentCategories, 'complexityGrades'])
+  .use(middleware.auth())
+
+router.get('api/v1/roles', [developmentCategories, 'roles']).use(middleware.auth())
 
 router
   .get('api/v1/asana/auth/:userId', [asanaLoginController, 'redirect'])
@@ -387,11 +395,13 @@ router
   .use(middleware.auth())
 
 // Rutas de imágenes de usuario
-router.post('api/user/photo', [uploadUserPhotoController, 'handle']).use(middleware.auth())
-router.get('api/user/photo', [getUserPhotoController, 'handle']).use(middleware.auth())
+router.post('api/v1/users/photo', [uploadUserPhotoController, 'handle']).use(middleware.auth())
+router.get('api/v1/users/photo', [getUserPhotoController, 'handle']).use(middleware.auth())
 // Rutas de imágenes de proyecto
-router.post('api/project/photo', [uploadProjectPhotoController, 'handle']).use(middleware.auth())
-router.get('api/project/photo', [getProjectPhotoController, 'handle']).use(middleware.auth())
+router
+  .post('api/v1/projects/photo', [uploadProjectPhotoController, 'handle'])
+  .use(middleware.auth())
+router.get('api/v1/projects/photo', [getProjectPhotoController, 'handle']).use(middleware.auth())
 
 // Ruta de confirmación de email (sin autenticación, solo token y email)
 router.get('api/v1/new-email', async ({ response }) => {

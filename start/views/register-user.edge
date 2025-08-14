@@ -389,11 +389,6 @@
               </div>
             </div>
             
-            <div class="form-group">
-              <label for="photo" id="labelPhoto">URL de foto (opcional)</label>
-              <input type="url" id="photo" name="photo" class="form-control">
-            </div>
-            
             <input type="hidden" id="personId" name="personId">
             <input type="hidden" id="token" name="token">
             
@@ -436,7 +431,6 @@
         email: "Correo electrónico",
         password: "Contraseña",
         confirmPassword: "Confirmar Contraseña",
-        photo: "URL de foto (opcional)",
         createUser: "Crear Usuario",
         language: "Idioma:",
         theme: "Tema oscuro",
@@ -446,7 +440,12 @@
         personSaved: "Información personal guardada correctamente",
         userCreated: "Usuario creado exitosamente",
         passwordsNotMatch: "Las contraseñas no coinciden",
-        requiredFields: "Por favor complete todos los campos requeridos"
+        requiredFields: "Por favor complete todos los campos requeridos",
+        emailRequired: "El correo electrónico es requerido",
+        emailInvalid: "El formato del correo electrónico no es válido",
+        passwordRequired: "La contraseña es requerida",
+        passwordMinLength: "La contraseña debe tener al menos 8 caracteres",
+        confirmPasswordRequired: "Debe confirmar la contraseña"
       },
       en: {
         title: "User Registration",
@@ -462,7 +461,6 @@
         email: "Email",
         password: "Password",
         confirmPassword: "Confirm Password",
-        photo: "Photo URL (optional)",
         createUser: "Create User",
         language: "Language:",
         theme: "Dark theme",
@@ -472,7 +470,12 @@
         personSaved: "Personal information saved successfully",
         userCreated: "User created successfully",
         passwordsNotMatch: "Passwords do not match",
-        requiredFields: "Please fill all required fields"
+        requiredFields: "Please fill all required fields",
+        emailRequired: "Email is required",
+        emailInvalid: "Email format is not valid",
+        passwordRequired: "Password is required",
+        passwordMinLength: "Password must be at least 8 characters long",
+        confirmPasswordRequired: "Password confirmation is required"
       }
     };
 
@@ -501,7 +504,6 @@
       document.getElementById("labelEmail").textContent = t.email;
       document.getElementById("labelPassword").textContent = t.password;
       document.getElementById("labelConfirmPassword").textContent = t.confirmPassword;
-      document.getElementById("labelPhoto").textContent = t.photo;
       document.getElementById("btnCrearUsuario").textContent = t.createUser;
       document.getElementById("idiomaLabel").textContent = t.language;
       document.getElementById("temaLabel").textContent = t.theme;
@@ -601,8 +603,65 @@
 
     // Validar formulario de usuario
     function validateUserForm() {
+      const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       const confirmPassword = document.getElementById('confirmPassword')?.value;
+      
+      // Validar email
+      if (!email) {
+        showToast(
+          translations[currentLang].errorTitle,
+          translations[currentLang].emailRequired,
+          'error'
+        );
+        document.getElementById('email').focus();
+        return false;
+      }
+      
+      // Validar formato de email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast(
+          translations[currentLang].errorTitle,
+          translations[currentLang].emailInvalid,
+          'error'
+        );
+        document.getElementById('email').focus();
+        return false;
+      }
+      
+      // Validar contraseña
+      if (!password) {
+        showToast(
+          translations[currentLang].errorTitle,
+          translations[currentLang].passwordRequired,
+          'error'
+        );
+        document.getElementById('password').focus();
+        return false;
+      }
+      
+      // Validar longitud mínima de contraseña
+      if (password.length < 8) {
+        showToast(
+          translations[currentLang].errorTitle,
+          translations[currentLang].passwordMinLength,
+          'error'
+        );
+        document.getElementById('password').focus();
+        return false;
+      }
+      
+      // Validar confirmación de contraseña
+      if (!confirmPassword) {
+        showToast(
+          translations[currentLang].errorTitle,
+          translations[currentLang].confirmPasswordRequired,
+          'error'
+        );
+        document.getElementById('confirmPassword').focus();
+        return false;
+      }
       
       if (password !== confirmPassword) {
         showToast(
@@ -610,8 +669,10 @@
           translations[currentLang].passwordsNotMatch,
           'error'
         );
+        document.getElementById('confirmPassword').focus();
         return false;
       }
+      
       return true;
     }
 
@@ -659,14 +720,22 @@
     document.getElementById('userForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       if (!validateUserForm()) return;
+      
+      // Obtener valores del formulario
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const personId = document.getElementById('personId').value;
+      
       // Crear usuario vía API
       const usuarioPayload = {
-        email: document.getElementById('email').value,
-        password: document.getElementById('password').value,
-        photo: document.getElementById('photo').value,
-        personId: document.getElementById('personId').value
+        email: email,
+        password: password,
+        personId: parseInt(personId)
       };
+      
       try {
+        console.log('Enviando datos de usuario:', { ...usuarioPayload, password: '[REDACTED]' });
+        
         const response = await fetch('/api/v1/users/register', {
           method: 'POST',
           headers: {
@@ -675,14 +744,27 @@
           },
           body: JSON.stringify(usuarioPayload)
         });
+        
         const data = await response.json();
+        console.log('Respuesta del servidor:', data);
+        
         if (!response.ok) {
           showToast(translations[currentLang].errorTitle, data.message || 'Error al crear usuario', 'error');
           return;
         }
+        
         showToast(translations[currentLang].successTitle, translations[currentLang].userCreated, 'success');
-        setTimeout(() => { window.close(); }, 2000);
+        
+        // Limpiar formulario después de éxito
+        document.getElementById('userForm').reset();
+        
+        // Cerrar ventana después de 2 segundos
+        setTimeout(() => { 
+          window.close(); 
+        }, 2000);
+        
       } catch (err) {
+        console.error('Error al crear usuario:', err);
         showToast(translations[currentLang].errorTitle, 'Error de red al crear usuario', 'error');
       }
     });

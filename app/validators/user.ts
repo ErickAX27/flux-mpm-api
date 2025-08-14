@@ -4,7 +4,6 @@ export const createUserValidator = vine.compile(
   vine.object({
     email: vine.string().email(),
     password: vine.string().minLength(8),
-    photo: vine.string().url().optional(),
     personId: vine.number(),
     // roleId bloqueado en 2, no editable por el usuario
     roleId: vine.literal(2),

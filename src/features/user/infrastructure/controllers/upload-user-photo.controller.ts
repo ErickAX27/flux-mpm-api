@@ -4,7 +4,7 @@
  *   post:
  *     summary: Sube la foto de un usuario
  *     tags:
- *       - User
+ *       - Usuarios
  *     requestBody:
  *       required: true
  *       content:

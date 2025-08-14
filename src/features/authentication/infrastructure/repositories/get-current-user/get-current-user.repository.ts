@@ -33,6 +33,9 @@ export class GetCurrentUserRepository implements Pick<AuthenticationPorts, 'getC
             email: foundUser.email,
             password: '[REDACTED]',
             roleId: foundUser.roleId,
+            gitlabUserId: foundUser.gitlabUserId || undefined,
+            photo: foundUser.photo || undefined,
+            userGid: foundUser.userGid || undefined,
             personId: foundUser.personId,
             token: token
           },
