@@ -34,11 +34,13 @@ export interface AsanaWebhookServiceInterface {
    * Obtiene todos los webhooks activos para un proyecto específico.
    * @param accessToken Token de acceso de Asana
    * @param projectGid GID del proyecto en Asana
+   * @param workspaceGid GID del workspace de Asana (opcional)
    * @returns Promise con la lista de webhooks del proyecto
    */
   getWebhooks(
     accessToken: string,
-    projectGid: string
+    projectGid: string,
+    workspaceGid?: string
   ): Promise<
     Array<{
       gid: string

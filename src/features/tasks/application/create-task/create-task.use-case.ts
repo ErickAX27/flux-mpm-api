@@ -80,11 +80,11 @@ export class CreateTaskUseCase {
     const objectiveCode = await this.taskRepository.getObjectiveCode(data.objectiveId ?? 0)
     const categories = (await this.categoryRepository.findByIds(data.categoryIds)) as CategoryDto[]
     const categoryCodes = categories.map((cat) => cat.code)
-    const taskCount = await this.taskRepository.countByParentAndObjective(
-      data.parentTaskId ?? null,
-      data.objectiveId ?? null
-    )
-    const taskNumber = (taskCount + 1).toString().padStart(4, '0')
+
+    // Obtener el siguiente número consecutivo para las tareas del objetivo
+    const nextTaskNumber = await this.taskRepository.getNextTaskNumber(data.objectiveId ?? 0)
+    const taskNumber = nextTaskNumber.toString().padStart(4, '0')
+
     const { categoryIds, ...taskData } = data
     const taskCode = `${objectiveCode}${categoryCodes.join('')}${taskNumber}`
     const task = (await this.taskRepository.create({ ...taskData, taskCode })) as TaskDto

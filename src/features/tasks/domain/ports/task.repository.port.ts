@@ -12,4 +12,5 @@ export interface TaskRepositoryPort {
     parentTaskId: number | null,
     objectiveId: number | null
   ): Promise<number>
+  getNextTaskNumber(objectiveId: number): Promise<number>
 }

@@ -45,16 +45,6 @@ export default class GetTeamsController {
         return
       }
 
-      // Verificamos que el workspace pertenezca al usuario
-      if (workspace.userId !== user.id) {
-        httpContext.response.forbidden({
-          error: 'No tienes permisos para acceder a este workspace',
-          workspaceId,
-          suggestion: 'Verifica que el workspace te pertenezca'
-        })
-        return
-      }
-
       const accessToken = await this.asanaTokenService.getValidToken(user.id)
 
       try {

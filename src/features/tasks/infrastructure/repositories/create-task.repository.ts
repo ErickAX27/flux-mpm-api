@@ -115,6 +115,40 @@ export class TaskRepository implements TaskRepositoryPort {
   }
 
   /**
+   * Obtiene el siguiente número consecutivo para las tareas de un objetivo
+   * @param objectiveId - ID del objetivo
+   * @returns {Promise<number>} Siguiente número consecutivo
+   */
+  async getNextTaskNumber(objectiveId: number): Promise<number> {
+    if (!objectiveId) return 1
+
+    // Obtener todas las tareas del objetivo ordenadas por código descendente
+    const tasks = await TaskModel.query()
+      .where('objective_id', objectiveId)
+      .whereNotNull('task_code')
+      .orderBy('task_code', 'desc')
+      .limit(1)
+
+    if (tasks.length === 0) {
+      return 1
+    }
+
+    const lastTask = tasks[0]
+    if (!lastTask.taskCode) {
+      return 1
+    }
+
+    // Extraer los últimos 4 dígitos del código de la tarea
+    const match = lastTask.taskCode.match(/(\d{4})$/)
+    if (!match) {
+      return 1
+    }
+
+    const lastNumber = Number.parseInt(match[1], 10)
+    return lastNumber + 1
+  }
+
+  /**
    * Actualiza el estado de una tarea por su taskGid
    * @param taskGid - GID de la tarea en Asana
    * @returns {Promise<unknown | null>} Tarea actualizada o null si no existe

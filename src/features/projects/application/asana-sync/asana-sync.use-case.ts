@@ -126,7 +126,7 @@ export class AsanaSyncUseCase {
     })
 
     // Verificar si existe un webhook activo para el proyecto
-    await this.checkAndUpdateWebhookStatus(projectId, projectGid, accessToken)
+    await this.checkAndUpdateWebhookStatus(projectId, projectGid, accessToken, workspaceGid)
 
     // Sincronizar objetivos del proyecto
     await this.syncProjectObjectives(projectId, projectGid, accessToken, userGid)
@@ -279,16 +279,22 @@ export class AsanaSyncUseCase {
    * @param {number} projectId - ID del proyecto local
    * @param {string} projectGid - GID del proyecto en Asana
    * @param {string} accessToken - Token de acceso de Asana
+   * @param {string} workspaceGid - GID del workspace de Asana
    * @private
    */
   private async checkAndUpdateWebhookStatus(
     projectId: number,
     projectGid: string,
-    accessToken: string
+    accessToken: string,
+    workspaceGid: string
   ): Promise<void> {
     try {
       // Obtener todos los webhooks del proyecto
-      const webhooks = await this.asanaWebhookService.getWebhooks(accessToken, projectGid)
+      const webhooks = await this.asanaWebhookService.getWebhooks(
+        accessToken,
+        projectGid,
+        workspaceGid
+      )
 
       // Verificar si hay al menos un webhook activo
       const hasActiveWebhook = webhooks.some((webhook) => webhook.active)

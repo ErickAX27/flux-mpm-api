@@ -85,11 +85,13 @@ export class AsanaWebhookService implements AsanaWebhookServiceInterface {
    * Obtiene todos los webhooks activos para un proyecto específico.
    * @param accessToken Token de acceso de Asana
    * @param projectGid GID del proyecto en Asana
+   * @param workspaceGid GID del workspace de Asana (opcional)
    * @returns Promise con la lista de webhooks del proyecto
    */
   async getWebhooks(
     accessToken: string,
-    projectGid: string
+    projectGid: string,
+    workspaceGid?: string
   ): Promise<
     Array<{
       gid: string
@@ -100,7 +102,12 @@ export class AsanaWebhookService implements AsanaWebhookServiceInterface {
     }>
   > {
     try {
-      const response = await axios.get(`${this.baseUrl}/webhooks?resource=${projectGid}`, {
+      let url = `${this.baseUrl}/webhooks?resource=${projectGid}`
+      if (workspaceGid) {
+        url += `&workspace=${workspaceGid}`
+      }
+
+      const response = await axios.get(url, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'

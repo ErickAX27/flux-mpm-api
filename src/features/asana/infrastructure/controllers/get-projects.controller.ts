@@ -181,13 +181,6 @@ export default class GetProjectsController {
         })
       }
 
-      // Verificar que el workspace pertenece al usuario autenticado
-      if (workspace.userId !== user!.id) {
-        return httpContext.response.status(403).send({
-          error: 'No tienes permisos para acceder a este workspace'
-        })
-      }
-
       // Usar el workspaceGid para obtener los proyectos de Asana
       const projects = await this.getProjectsUseCase.execute(user!.id, workspace.workspaceGid)
 
