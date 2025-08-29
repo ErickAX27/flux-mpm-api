@@ -23,7 +23,7 @@ export default class Branch extends compose(BaseModel, SoftDeletes) {
   declare repositoryId: number
 
   @column()
-  declare taskId: number
+  declare taskId: number | null
 
   @belongsTo(() => Task)
   declare task: BelongsTo<typeof Task>

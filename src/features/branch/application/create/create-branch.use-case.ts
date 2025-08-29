@@ -54,19 +54,23 @@ export class CreateBranchUseCase {
       throw new Error('El repositorio no tiene un GitLab ID válido')
     }
 
-    // Obtener la tarea para obtener el código de la tarea
-    const taskModule = await import('#models/task')
-    const task = await taskModule.default.find(branchData.taskId)
-    if (!task) {
-      throw new Error('Tarea no encontrada')
+    // Obtener la tarea solo si se proporciona taskId
+    let task = null
+    if (branchData.taskId) {
+      const taskModule = await import('#models/task')
+      task = await taskModule.default.find(branchData.taskId)
+      if (!task) {
+        throw new Error('Tarea no encontrada')
+      }
     }
 
-    // Si no se proporciona nombre, usar el código de la tarea
+    // Si no se proporciona nombre, usar el código de la tarea o un nombre por defecto
     if (!branchData.name) {
-      if (!task.taskCode) {
-        throw new Error('La tarea no tiene un código válido')
+      if (task && task.taskCode) {
+        branchData.name = task.taskCode
+      } else {
+        throw new Error('Se debe proporcionar un nombre para la rama cuando no hay tarea asociada')
       }
-      branchData.name = task.taskCode
     }
 
     // Si se proporciona baseBranchId, obtener la rama base

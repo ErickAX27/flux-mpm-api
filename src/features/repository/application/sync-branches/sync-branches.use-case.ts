@@ -170,15 +170,14 @@ export class SyncBranchesUseCase {
     repositoryId: number,
     gitlabBranch: GitlabBranch
   ): Promise<void> {
-    // Obtener la tarea por defecto (taskId = 1) para ramas que no están asociadas a una tarea específica
-    const defaultTaskId = 1
-
+    // Las ramas sincronizadas desde GitLab no están asociadas a tareas específicas
+    // Por lo tanto, taskId se establece como null
     await this.branchRepository.create({
       name: gitlabBranch.name,
       isDefault: gitlabBranch.isDefault,
       isProtected: gitlabBranch.isProtected,
       repositoryId,
-      taskId: defaultTaskId,
+      taskId: null,
       gitlabId: gitlabBranch.gitlabId || undefined
     })
   }

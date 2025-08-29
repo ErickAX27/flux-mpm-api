@@ -55,7 +55,6 @@ export default class BranchController {
    *             type: object
    *             required:
    *               - repositoryId
-   *               - taskId
    *             properties:
    *               name:
    *                 type: string
@@ -77,7 +76,8 @@ export default class BranchController {
    *                 example: 1
    *               taskId:
    *                 type: number
-   *                 description: ID de la tarea
+   *                 nullable: true
+   *                 description: ID de la tarea (opcional, null para ramas no asociadas a tareas)
    *                 example: 1
    *               baseBranchId:
    *                 type: number
@@ -96,9 +96,9 @@ export default class BranchController {
       const user = await httpContext.auth.use('api').authenticate()
       const data = httpContext.request.all()
 
-      if (!data.repositoryId || !data.taskId) {
+      if (!data.repositoryId) {
         httpContext.response.badRequest({
-          error: 'El repositoryId y taskId son requeridos'
+          error: 'El repositoryId es requerido'
         })
         return
       }
@@ -108,7 +108,7 @@ export default class BranchController {
         isDefault: data.isDefault || false,
         isProtected: data.isProtected || false,
         repositoryId: data.repositoryId,
-        taskId: data.taskId,
+        taskId: data.taskId || null,
         baseBranchId: data.baseBranchId
       }
 

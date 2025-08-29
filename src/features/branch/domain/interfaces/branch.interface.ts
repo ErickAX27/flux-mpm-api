@@ -6,7 +6,7 @@ export interface Branch {
   isDefault: boolean
   isProtected: boolean
   repositoryId: number
-  taskId: number
+  taskId: number | null
   gitlabId?: number | null
   createdAt?: DateTime
   updatedAt?: DateTime
@@ -33,7 +33,7 @@ export interface CreateBranchRequest {
   isDefault?: boolean
   isProtected?: boolean
   repositoryId: number
-  taskId: number
+  taskId: number | null
   baseBranchId?: number
   gitlabId?: number
 }

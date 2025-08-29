@@ -712,4 +712,346 @@
  *         - accessToken
  *         - refreshToken
  *         - expiresAt
+ *
+ *     Branch:
+ *       type: object
+ *       description: Modelo de rama de repositorio
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único de la rama
+ *           example: 1
+ *         name:
+ *           type: string
+ *           description: Nombre de la rama
+ *           example: "main"
+ *         isDefault:
+ *           type: boolean
+ *           description: Indica si es la rama por defecto
+ *           example: true
+ *         isProtected:
+ *           type: boolean
+ *           description: Indica si la rama está protegida
+ *           example: false
+ *         repositoryId:
+ *           type: integer
+ *           description: ID del repositorio al que pertenece la rama
+ *           example: 1
+ *         taskId:
+ *           type: integer
+ *           nullable: true
+ *           description: ID de la tarea asociada a la rama
+ *           example: 1
+ *         gitlabId:
+ *           type: integer
+ *           nullable: true
+ *           description: ID de la rama en GitLab
+ *           example: 12345
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         task:
+ *           $ref: '#/components/schemas/Task'
+ *         repository:
+ *           $ref: '#/components/schemas/Repository'
+ *       required:
+ *         - name
+ *         - isDefault
+ *         - isProtected
+ *         - repositoryId
+ *
+ *     RepositoryDeveloper:
+ *       type: object
+ *       description: Modelo de relación entre repositorio y desarrollador
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único de la relación
+ *           example: 1
+ *         repositoryId:
+ *           type: integer
+ *           description: ID del repositorio
+ *           example: 1
+ *         developerId:
+ *           type: integer
+ *           description: ID del desarrollador
+ *           example: 1
+ *         role:
+ *           type: string
+ *           enum: [guest, planner, reporter, developer, maintainer, owner]
+ *           nullable: true
+ *           description: Rol del desarrollador en el repositorio
+ *           example: "developer"
+ *         expirationDate:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de expiración del acceso
+ *           example: "2024-12-31T23:59:59Z"
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         repository:
+ *           $ref: '#/components/schemas/Repository'
+ *         developer:
+ *           $ref: '#/components/schemas/Developer'
+ *       required:
+ *         - repositoryId
+ *         - developerId
+ *
+ *     Repository:
+ *       type: object
+ *       description: Modelo de repositorio de GitLab
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único del repositorio
+ *           example: 1
+ *         gitlabId:
+ *           type: integer
+ *           description: ID del repositorio en GitLab
+ *           example: 12345
+ *         name:
+ *           type: string
+ *           description: Nombre del repositorio
+ *           example: "mi-proyecto"
+ *         url:
+ *           type: string
+ *           description: URL del repositorio
+ *           example: "https://gitlab.com/grupo/mi-proyecto.git"
+ *         description:
+ *           type: string
+ *           nullable: true
+ *           description: Descripción del repositorio
+ *           example: "Repositorio del proyecto de desarrollo web"
+ *         projectId:
+ *           type: integer
+ *           description: ID del proyecto asociado
+ *           example: 1
+ *         groupId:
+ *           type: integer
+ *           description: ID del grupo de GitLab
+ *           example: 1
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         gitlabGroup:
+ *           $ref: '#/components/schemas/GitlabGroup'
+ *         branches:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/Branch'
+ *         repositoryDevelopers:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/RepositoryDeveloper'
+ *         projectRepositories:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/ProjectRepository'
+ *         project:
+ *           $ref: '#/components/schemas/Project'
+ *       required:
+ *         - gitlabId
+ *         - name
+ *         - url
+ *         - projectId
+ *         - groupId
+ *
+ *     GitlabToken:
+ *       type: object
+ *       description: Modelo de token de GitLab
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único del token
+ *           example: 1
+ *         accessToken:
+ *           type: string
+ *           description: Token de acceso de GitLab
+ *           example: "glpat-abc123def456..."
+ *         refreshToken:
+ *           type: string
+ *           description: Token de actualización de GitLab
+ *           example: "glrt-xyz789uvw012..."
+ *         expiresAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de expiración del token
+ *           example: "2024-04-20T10:00:00Z"
+ *         userId:
+ *           type: integer
+ *           description: ID del usuario propietario del token
+ *           example: 1
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         user:
+ *           $ref: '#/components/schemas/User'
+ *       required:
+ *         - accessToken
+ *         - refreshToken
+ *         - expiresAt
+ *         - userId
+ *
+ *     GitlabGroup:
+ *       type: object
+ *       description: Modelo de grupo de GitLab
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único del grupo
+ *           example: 1
+ *         name:
+ *           type: string
+ *           description: Nombre del grupo
+ *           example: "Mi Grupo"
+ *         gitlabId:
+ *           type: integer
+ *           description: ID del grupo en GitLab
+ *           example: 12345
+ *         path:
+ *           type: string
+ *           description: Ruta del grupo
+ *           example: "mi-grupo"
+ *         description:
+ *           type: string
+ *           nullable: true
+ *           description: Descripción del grupo
+ *           example: "Grupo para proyectos de desarrollo"
+ *         visibility:
+ *           type: string
+ *           description: Visibilidad del grupo
+ *           example: "private"
+ *         parentGroupId:
+ *           type: integer
+ *           nullable: true
+ *           description: ID del grupo padre
+ *           example: 1
+ *         workspaceId:
+ *           type: integer
+ *           description: ID del workspace asociado
+ *           example: 1
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         parentGroup:
+ *           $ref: '#/components/schemas/GitlabGroup'
+ *         subGroups:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/GitlabGroup'
+ *         workspace:
+ *           $ref: '#/components/schemas/AsanaWorkspace'
+ *       required:
+ *         - name
+ *         - gitlabId
+ *         - path
+ *         - visibility
+ *         - workspaceId
+ *
+ *     ProjectRepository:
+ *       type: object
+ *       description: Modelo de relación entre proyecto y repositorio
+ *       properties:
+ *         id:
+ *           type: integer
+ *           description: ID único de la relación
+ *           example: 1
+ *         projectId:
+ *           type: integer
+ *           description: ID del proyecto
+ *           example: 1
+ *         repositoryId:
+ *           type: integer
+ *           description: ID del repositorio
+ *           example: 1
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de creación
+ *           example: "2024-03-20T10:00:00Z"
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *           description: Fecha de última actualización
+ *           example: "2024-03-20T11:00:00Z"
+ *         deletedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Fecha de eliminación (soft delete)
+ *           example: null
+ *         project:
+ *           $ref: '#/components/schemas/Project'
+ *         repository:
+ *           $ref: '#/components/schemas/Repository'
+ *       required:
+ *         - projectId
+ *         - repositoryId
  */
