@@ -20,11 +20,11 @@ export default class extends BaseSchema {
         .nullable()
       table
         .integer('workspace_id')
+        .notNullable()
         .unsigned()
         .references('id')
         .inTable('asana_workspaces')
-        .onDelete('SET NULL')
-        .notNullable()
+        .onDelete('CASCADE')
       table.timestamp('deleted_at').nullable
       table.timestamp('created_at')
       table.timestamp('updated_at')
